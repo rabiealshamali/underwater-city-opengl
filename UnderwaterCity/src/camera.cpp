@@ -1,0 +1,41 @@
+#include <windows.h>
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include <cmath>
+#include "Camera.h"
+
+Camera::Camera() : x(0.0f), y(5.0f), z(20.0f), yaw(0.0f), pitch(-0.25f) {}
+
+void Camera::update(const bool* keys, float dt)
+{
+    float move = 8.0f * dt;   // units per second
+    float turn = 1.5f * dt;   // radians per second
+
+    // Look around
+    if (keys[VK_LEFT])  yaw -= turn;
+    if (keys[VK_RIGHT]) yaw += turn;
+    if (keys[VK_UP] && pitch < 1.4f) pitch += turn;
+    if (keys[VK_DOWN] && pitch > -1.4f) pitch -= turn;
+
+    // Forward direction on the ground
+    float fx = sinf(yaw);
+    float fz = -cosf(yaw);
+
+    if (keys['W']) { x += fx * move; z += fz * move; }
+    if (keys['S']) { x -= fx * move; z -= fz * move; }
+    if (keys['D']) { x -= fz * move; z += fx * move; }
+    if (keys['A']) { x += fz * move; z -= fx * move; }
+    if (keys['E']) y += move;
+    if (keys['Q']) y -= move;
+
+    if (y < 0.5f) y = 0.5f;   // don't go under the floor
+}
+
+void Camera::apply() const
+{
+    float dx = sinf(yaw) * cosf(pitch);
+    float dy = sinf(pitch);
+    float dz = -cosf(yaw) * cosf(pitch);
+
+    gluLookAt(x, y, z, x + dx, y + dy, z + dz, 0, 1, 0);
+}
