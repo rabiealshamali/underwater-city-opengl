@@ -13,7 +13,13 @@ void Scene::update(float dt)
 {
     for (SceneObject* o : objects) o->update(dt);
 }
-
+void Scene::init()
+{
+    for (SceneObject* o : objects)
+    {
+        o->init();
+    }
+}
 void Scene::draw() const
 {
     // Solid parts first, transparent parts last
