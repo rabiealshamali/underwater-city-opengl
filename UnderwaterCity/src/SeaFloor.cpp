@@ -1,23 +1,46 @@
+
 #include <windows.h>
 #include <GL/gl.h>
-#include "SeaFloor.h"
+
+#include "../include/SeaFloor.h"
+#include "../include/texture.h"
+
+SeaFloor::SeaFloor()
+{
+    textureID = 0;
+}
+
+void SeaFloor::init()
+{
+    textureID = LoadTexture("textures/sand.bmp",255);
+}
 
 void SeaFloor::draw() const
 {
-    glColor3f(0.85f, 0.75f, 0.50f);
+    glEnable(GL_TEXTURE_2D);
+
+    if (textureID != 0 && textureID != (unsigned int)-1)
+    {
+        glBindTexture(GL_TEXTURE_2D, textureID);
+    }
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+
     glBegin(GL_QUADS);
-    glVertex3f(-20.0f, 0.0f, 20.0f);
-    glVertex3f(20.0f, 0.0f, 20.0f);
-    glVertex3f(20.0f, 0.0f, -20.0f);
-    glVertex3f(-20.0f, 0.0f, -20.0f);
+
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, 0.0f, 100.0f);
+
+    glTexCoord2f(5.0f, 0.0f);
+    glVertex3f(100.0f, 0.0f, 100.0f);
+
+    glTexCoord2f(5.0f, 5.0f);
+    glVertex3f(100.0f, 0.0f, -100.0f);
+
+    glTexCoord2f(0.0f, 5.0f);
+    glVertex3f(-100.0f, 0.0f, -100.0f);
+
     glEnd();
 
-    glColor3f(0.6f, 0.5f, 0.3f);
-    glBegin(GL_LINES);
-    for (int i = -20; i <= 20; i += 4)
-    {
-        glVertex3i(i, 0, -20);   glVertex3i(i, 0, 20);
-        glVertex3i(-20, 0, i);   glVertex3i(20, 0, i);
-    }
-    glEnd();
+    glDisable(GL_TEXTURE_2D);
 }

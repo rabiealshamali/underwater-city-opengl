@@ -6,8 +6,13 @@ class Scene
 {
 public:
     ~Scene();
+
     void add(SceneObject* object);
+
+    void init();
+
     void update(float dt);
+
     void draw() const;
 
 private:

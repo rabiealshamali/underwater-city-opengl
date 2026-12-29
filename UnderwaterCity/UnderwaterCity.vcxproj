@@ -21,14 +21,32 @@
   <ItemGroup>
     <ClCompile Include="include\Scene.cpp" />
     <ClCompile Include="src\camera.cpp" />
+    <ClCompile Include="src\Fish.cpp" />
+    <ClCompile Include="src\GLTexture.cpp" />
+    <ClCompile Include="src\math3d.cpp" />
+    <ClCompile Include="src\Model_3DS.cpp" />
     <ClCompile Include="src\SeaFloor.cpp" />
+    <ClCompile Include="src\texture.cpp" />
     <ClCompile Include="src\underwater-city.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\camera.h" />
+    <ClInclude Include="include\Fish.h" />
+    <ClInclude Include="include\gltexture.h" />
+    <ClInclude Include="include\Model_3DS.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\SeaFloor.h" />
+    <ClInclude Include="include\texture.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="models\fish\fish.bmp" />
+    <Image Include="textures\code.png" />
+    <Image Include="textures\floor.bmp" />
+    <Image Include="textures\sand.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="models\fish\underwater_fish.3ds" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -86,14 +104,14 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>C:\Projects\underwater-city-opengl\UnderwaterCity\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>gdiplus.lib;GLU32.LIB;glut.lib;glut32.lib;OPENGL32.LIB;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>C:\Projects\underwater-city-opengl\UnderwaterCity\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
