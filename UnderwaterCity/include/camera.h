@@ -4,10 +4,12 @@ class Camera
 {
 public:
     Camera();
-    void update(const bool* keys, float dt);  // move using the keyboard
-    void apply() const;                       // calls gluLookAt
+
+    void update(const bool* keys, float dt);
+    void processMouseMove(float deltaX, float deltaY);
+    void apply() const;
 
 private:
-    float x, y, z;     // position
-    float yaw, pitch;  // viewing angles (radians)
+    float x, y, z;
+    float yaw, pitch;
 };
