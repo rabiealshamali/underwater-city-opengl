@@ -48,5 +48,23 @@ void SeaFloor::draw() const
         glEnd();
     }
 
+    glColor3f(1.0f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+
+    glTexCoord2f(0.0f, 0.0f);
+    glVertex3f(-100.0f, 0.0f, 100.0f);
+
+    glTexCoord2f(200.0f, 0.0f);
+    glVertex3f(100.0f, 0.0f, 100.0f);
+
+    glTexCoord2f(200.0f, 200.0f);
+    glVertex3f(100.0f, 0.0f, -100.0f);
+
+    glTexCoord2f(0.0f, 200.0f);
+    glVertex3f(-100.0f, 0.0f, -100.0f);
+
+    glEnd();
+
     glDisable(GL_TEXTURE_2D);
 }
