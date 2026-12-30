@@ -1,15 +1,16 @@
 #include <windows.h>    // Header File For Windows
-#include <gl.h>      // Header File For The OpenGL32 Library
-#include <glu.h>      // Header File For The GLu32 Library
-#include <glaux.h>    // Header File For The Glaux Library
+#include <../include/gl.h>      // Header File For The OpenGL32 Library
+#include <../include/glu.h>      // Header File For The GLu32 Library
+#include <../include/glaux.h>    // Header File For The Glaux Library
 #include <cmath>
 #include "../include/camera.h"
 #include "../include/Scene.h"
 #include "../include/SeaFloor.h"
 #include "../include/House.h"
 #include "../include/GLTexture.h"
-#include <texture.h>
+#include <../include/texture.h>
 #include "../include/Fish.h"
+#include <windowsx.h>
 
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
@@ -26,9 +27,14 @@ bool  fullscreen = FALSE;  // Fullscreen Flag Set To Fullscreen Mode By Default
 
 //Camera
 Camera camera;
-DWORD  lastTime = 0;
+DWORD lastTime = 0;
 //scene
 Scene scene;
+
+bool mouseInitialized = false;
+bool ignoreMouseMove = false;
+int previousMouseX = 0;
+int previousMouseY = 0;
 
 LRESULT  CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);  // Declaration For WndProc
 
@@ -212,7 +218,7 @@ BOOL CreateGLWindowA(const char* title, int width, int height, int bits, bool fu
     {
         KillGLWindow();                // Reset The Display
         MessageBoxA(NULL, "Window Creation Error.", "ERROR", MB_OK | MB_ICONEXCLAMATION);
-        return FALSE;                // Return FALSE
+        return FALSE;
     }
 
     static  PIXELFORMATDESCRIPTOR pfd =        // pfd Tells Windows How We Want Things To Be
@@ -294,13 +300,15 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
     {
     case WM_ACTIVATE:              // Watch For Window Activate Message
     {
-        if (!HIWORD(wParam))          // Check Minimization State
+        if (!HIWORD(wParam))
         {
-            active = TRUE;            // Program Is Active
+            active = TRUE;
+            mouseInitialized = false;
         }
         else
         {
-            active = FALSE;            // Program Is No Longer Active
+            active = FALSE;
+            mouseInitialized = false;
         }
 
         return 0;                // Return To The Message Loop
@@ -340,14 +348,35 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
         ReSizeGLScene(LOWORD(lParam), HIWORD(lParam));  // LoWord=Width, HiWord=Height
         return 0;                // Jump Back
     }
-    //case WM_MOUSEMOVE:
-    //{
-    //    int xpos = LOWORD(lParam);
-    //    int ypos = HIWORD(lParam);
+    case WM_MOUSEMOVE:
+    {
+        int mouseX = GET_X_LPARAM(lParam);
+        int mouseY = GET_Y_LPARAM(lParam);
 
-    //    camera.processMouseMove(xpos, ypos);
-    //    return 0;
-    //}
+        if (!mouseInitialized)
+        {
+            previousMouseX = mouseX;
+            previousMouseY = mouseY;
+            mouseInitialized = true;
+            return 0;
+        }
+
+        int deltaX = mouseX - previousMouseX;
+        int deltaY = mouseY - previousMouseY;
+
+        previousMouseX = mouseX;
+        previousMouseY = mouseY;
+
+        if (deltaX != 0 || deltaY != 0)
+        {
+            camera.processMouseMove(
+                static_cast<float>(deltaX),
+                static_cast<float>(deltaY)
+            );
+        }
+
+        return 0;
+    }
     }
 
     // Pass All Unhandled Messages To DefWindowProc
