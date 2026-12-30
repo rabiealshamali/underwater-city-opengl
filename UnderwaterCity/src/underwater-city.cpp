@@ -1,7 +1,7 @@
 #include <windows.h>    // Header File For Windows
-#include <../include/gl.h>      // Header File For The OpenGL32 Library
-#include <../include/glu.h>      // Header File For The GLu32 Library
-#include <../include/glaux.h>    // Header File For The Glaux Library
+#include <gl.h>      // Header File For The OpenGL32 Library
+#include <glu.h>      // Header File For The GLu32 Library
+#include <glaux.h>    // Header File For The Glaux Library
 #include <cmath>
 #include "../include/camera.h"
 #include "../include/Scene.h"
@@ -19,6 +19,10 @@
 #include "../include/Bubbles.h"
 #include "../include/Environment.h"
 
+#include "../include/texture.h"
+#include "../include/Fish.h"
+#include "../include/RocketPlatform.h"
+#include "../include/RocketControlPanel.h"
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
 
@@ -461,8 +465,12 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(rockHouse);
     scene.add(new EntertainmentArea());
 
+    //scene.add(new Fish());
+    scene.add(new RocketPlatform());
+    scene.add(new RocketControlPanel());
     // Initialize all scene objects
     scene.init();
+
     lastTime = GetTickCount();
     while (!done)                  // Loop That Runs While done=FALSE
     {

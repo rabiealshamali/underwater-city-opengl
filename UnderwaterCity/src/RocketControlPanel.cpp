@@ -1,0 +1,603 @@
+#include <windows.h>
+#include <gl.h>
+#include "RocketControlPanel.h"
+#include "texture.h"
+
+// Local coordinates of the whole station:
+// +X = operator's right, +Y = up, +Z = toward the operator (front).
+
+// Set to true if screen2.bmp appears upside down with your loader
+static const bool SCREEN2_FLIP_V = false;
+
+// ==================================================
+// COLORS AND BASIC SHAPES
+// ==================================================
+
+static void SetPanelColor(float r, float g, float b)
+{
+    GLfloat color[] = { r, g, b, 1.0f };
+
+    glColor3f(r, g, b);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
+}
+
+// Box centered on the origin. Faces are counter-clockwise from outside.
+static void DrawPanelBox(float width, float height, float depth)
+{
+    float x = width / 2.0f;
+    float y = height / 2.0f;
+    float z = depth / 2.0f;
+
+    glBegin(GL_QUADS);
+
+    // Front
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-x, -y, z); glVertex3f(x, -y, z);
+    glVertex3f(x, y, z);   glVertex3f(-x, y, z);
+
+    // Back
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glVertex3f(x, -y, -z); glVertex3f(-x, -y, -z);
+    glVertex3f(-x, y, -z); glVertex3f(x, y, -z);
+
+    // Left
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(-x, -y, -z); glVertex3f(-x, -y, z);
+    glVertex3f(-x, y, z);   glVertex3f(-x, y, -z);
+
+    // Right
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(x, -y, z);  glVertex3f(x, -y, -z);
+    glVertex3f(x, y, -z);  glVertex3f(x, y, z);
+
+    // Top
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-x, y, z);  glVertex3f(x, y, z);
+    glVertex3f(x, y, -z);  glVertex3f(-x, y, -z);
+
+    // Bottom
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(-x, -y, -z); glVertex3f(x, -y, -z);
+    glVertex3f(x, -y, z);   glVertex3f(-x, -y, z);
+
+    glEnd();
+}
+
+static void DrawBoxAt(float x, float y, float z, float w, float h, float d)
+{
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    DrawPanelBox(w, h, d);
+    glPopMatrix();
+}
+
+// ==================================================
+// DESK
+// ==================================================
+
+static void DrawDeskLeg(float x, float z)
+{
+    glPushMatrix();
+
+    glTranslatef(x, 0.39f, z);
+
+    DrawPanelBox(0.18f, 0.78f, 0.18f);
+
+    glPopMatrix();
+}
+
+static void DrawDesk()
+{
+    // Wooden tabletop
+    SetPanelColor(0.45f, 0.24f, 0.10f);
+
+    glPushMatrix();
+
+    glTranslatef(0.0f, 0.78f, 0.0f);
+
+    DrawPanelBox(4.0f, 0.16f, 1.8f);
+
+    glPopMatrix();
+
+    // Desk legs
+    SetPanelColor(0.28f, 0.14f, 0.07f);
+
+    DrawDeskLeg(-1.75f, -0.72f);
+    DrawDeskLeg( 1.75f, -0.72f);
+    DrawDeskLeg(-1.75f,  0.72f);
+    DrawDeskLeg( 1.75f,  0.72f);
+}
+
+// ==================================================
+// CONSOLE BODY AND TILTED CONTROL DECK
+// ==================================================
+
+static void DrawControlPanelBody()
+{
+    // Upright back cabinet: y from 0.86 to 2.50, front face at z = 0
+    SetPanelColor(0.25f, 0.25f, 0.30f);
+    DrawBoxAt(0.0f, 1.68f, -0.35f, 2.8f, 1.64f, 0.70f);
+
+    // Top trim
+    SetPanelColor(0.95f, 0.45f, 0.10f);
+    DrawBoxAt(0.0f, 2.53f, -0.35f, 2.9f, 0.06f, 0.76f);
+}
+
+// Sloped wedge: height 1.20 at the back (z = 0), 0.96 at the front (z = 0.70)
+static void DrawControlDeck()
+{
+    const float w = 1.4f;
+
+    SetPanelColor(0.38f, 0.40f, 0.46f);
+
+    glBegin(GL_QUADS);
+
+    // Sloped surface
+    glNormal3f(0.0f, 0.946f, 0.324f);
+    glVertex3f(-w, 1.20f, 0.0f);  glVertex3f(-w, 0.96f, 0.70f);
+    glVertex3f(w, 0.96f, 0.70f);  glVertex3f(w, 1.20f, 0.0f);
+
+    // Front
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-w, 0.86f, 0.70f); glVertex3f(w, 0.86f, 0.70f);
+    glVertex3f(w, 0.96f, 0.70f);  glVertex3f(-w, 0.96f, 0.70f);
+
+    // Right side
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(w, 0.86f, 0.70f);  glVertex3f(w, 0.86f, 0.0f);
+    glVertex3f(w, 1.20f, 0.0f);   glVertex3f(w, 0.96f, 0.70f);
+
+    // Left side
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(-w, 0.86f, 0.0f);  glVertex3f(-w, 0.86f, 0.70f);
+    glVertex3f(-w, 0.96f, 0.70f); glVertex3f(-w, 1.20f, 0.0f);
+
+    glEnd();
+}
+
+// ==================================================
+// BUTTONS AND SWITCHES
+// ==================================================
+
+static void DrawButton(float x, float z, float size, float r, float g, float b)
+{
+    SetPanelColor(0.08f, 0.08f, 0.08f);   // socket
+    DrawBoxAt(x, 0.01f, z, size + 0.05f, 0.02f, size + 0.05f);
+
+    SetPanelColor(r, g, b);               // cap
+    DrawBoxAt(x, 0.05f, z, size, 0.06f, size);
+}
+
+static void DrawSwitch(float x, float z, bool on)
+{
+    SetPanelColor(0.08f, 0.08f, 0.08f);
+    DrawBoxAt(x, 0.015f, z, 0.12f, 0.03f, 0.20f);
+
+    glPushMatrix();
+    glTranslatef(x, 0.03f, z);
+    glRotatef(on ? -30.0f : 30.0f, 1.0f, 0.0f, 0.0f);
+    SetPanelColor(0.80f, 0.80f, 0.82f);
+    DrawBoxAt(0.0f, 0.07f, 0.0f, 0.045f, 0.14f, 0.045f);
+    glPopMatrix();
+}
+
+static void DrawDeckControls()
+{
+    glPushMatrix();
+
+    // Move onto the middle of the slope; local Y becomes the slope normal
+    glTranslatef(0.0f, 1.08f, 0.35f);
+    glRotatef(18.92f, 1.0f, 0.0f, 0.0f);
+
+    // Four switches on the left
+    for (int i = 0; i < 4; i++)
+        DrawSwitch(-1.15f + i * 0.22f, 0.0f, i % 2 == 0);
+
+    // Two rows of small buttons in the middle
+    for (int i = 0; i < 4; i++)
+    {
+        float bx = -0.18f + i * 0.20f;
+
+        DrawButton(bx, -0.14f, 0.11f, 0.10f, 0.75f, 0.25f);
+        DrawButton(bx, 0.10f, 0.11f, 0.15f, 0.45f, 0.90f);
+    }
+
+    // Large launch button on the right, on a yellow plate
+    SetPanelColor(0.95f, 0.80f, 0.10f);
+    DrawBoxAt(1.00f, 0.005f, 0.0f, 0.44f, 0.01f, 0.44f);
+    DrawButton(1.00f, 0.0f, 0.24f, 0.85f, 0.08f, 0.05f);
+
+    glPopMatrix();
+}
+
+// ==================================================
+// SEVEN SEGMENT DISPLAY
+// ==================================================
+
+static void DrawSegment(
+    float x,
+    float y,
+    float width,
+    float height)
+{
+    glBegin(GL_QUADS);
+
+    glVertex3f(x, y, 0.0f);
+    glVertex3f(x + width, y, 0.0f);
+    glVertex3f(x + width, y + height, 0.0f);
+    glVertex3f(x, y + height, 0.0f);
+
+    glEnd();
+}
+
+static void DrawDigit(int digit)
+{
+    const bool segments[10][7] =
+    {
+        {1,1,1,1,1,1,0}, // 0
+        {0,1,1,0,0,0,0}, // 1
+        {1,1,0,1,1,0,1}, // 2
+        {1,1,1,1,0,0,1}, // 3
+        {0,1,1,0,0,1,1}, // 4
+        {1,0,1,1,0,1,1}, // 5
+        {1,0,1,1,1,1,1}, // 6
+        {1,1,1,0,0,0,0}, // 7
+        {1,1,1,1,1,1,1}, // 8
+        {1,1,1,1,0,1,1}  // 9
+    };
+
+    if (digit < 0 || digit > 9)
+        return;
+
+    const float w = 0.32f;
+    const float h = 0.07f;
+
+    // Top
+    if (segments[digit][0])
+        DrawSegment(-w / 2, 0.30f, w, h);
+
+    // Top right
+    if (segments[digit][1])
+        DrawSegment(w / 2, 0.05f, h, 0.25f);
+
+    // Bottom right
+    if (segments[digit][2])
+        DrawSegment(w / 2, -0.25f, h, 0.25f);
+
+    // Bottom
+    if (segments[digit][3])
+        DrawSegment(-w / 2, -0.32f, w, h);
+
+    // Bottom left
+    if (segments[digit][4])
+        DrawSegment(-w / 2 - h, -0.25f, h, 0.25f);
+
+    // Top left
+    if (segments[digit][5])
+        DrawSegment(-w / 2 - h, 0.05f, h, 0.25f);
+
+    // Middle
+    if (segments[digit][6])
+        DrawSegment(-w / 2, -0.01f, w, h);
+}
+
+static void DrawCountdownNumber(int number)
+{
+    glPushMatrix();
+
+    // The digit 1 lights only its right side, so shift 1 and 10 to center them
+    float shift = (number == 1 || number == 10) ? -0.195f : 0.0f;
+
+    glTranslatef(shift, -0.025f, 0.0f);
+
+    if (number >= 10)
+    {
+        glPushMatrix();
+
+        glTranslatef(-0.27f, 0.0f, 0.0f);
+
+        DrawDigit(number / 10);
+
+        glPopMatrix();
+
+        glPushMatrix();
+
+        glTranslatef(0.27f, 0.0f, 0.0f);
+
+        DrawDigit(number % 10);
+
+        glPopMatrix();
+    }
+    else
+    {
+        DrawDigit(number);
+    }
+
+    glPopMatrix();
+}
+
+// ==================================================
+// STATUS LETTERS
+// ==================================================
+
+static void DrawStatusLetter(char letter)
+{
+    bool s[7] = { false, false, false, false, false, false, false };
+
+    switch (letter)
+    {
+    case 'R':
+        s[1] = true;
+        s[2] = true;
+        s[4] = true;
+        s[6] = true;
+        break;
+
+    case 'E':
+        s[0] = true;
+        s[3] = true;
+        s[4] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+
+    case 'A':
+        s[0] = true;
+        s[1] = true;
+        s[2] = true;
+        s[4] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+
+    case 'D':
+        s[1] = true;
+        s[2] = true;
+        s[3] = true;
+        s[4] = true;
+        s[6] = true;
+        break;
+
+    case 'Y':
+        s[1] = true;
+        s[2] = true;
+        s[3] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+
+    case 'L':
+        s[3] = true;
+        s[4] = true;
+        s[5] = true;
+        break;
+
+    case 'U':
+        s[1] = true;
+        s[2] = true;
+        s[3] = true;
+        s[4] = true;
+        s[5] = true;
+        break;
+
+    case 'N':
+        s[2] = true;
+        s[4] = true;
+        s[6] = true;
+        break;
+
+    case 'C':
+        s[0] = true;
+        s[3] = true;
+        s[4] = true;
+        s[5] = true;
+        break;
+
+    case 'H':
+        s[1] = true;
+        s[2] = true;
+        s[4] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+
+    case 'F':
+        s[0] = true;
+        s[4] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+
+    case 'I':
+        s[1] = true;
+        s[2] = true;
+        break;
+
+    case 'G':
+        s[0] = true;
+        s[2] = true;
+        s[3] = true;
+        s[4] = true;
+        s[5] = true;
+        s[6] = true;
+        break;
+    }
+
+    const float w = 0.12f;
+    const float h = 0.025f;
+
+    if (s[0]) DrawSegment(-w / 2, 0.10f, w, h);
+    if (s[1]) DrawSegment(w / 2, 0.025f, h, 0.075f);
+    if (s[2]) DrawSegment(w / 2, -0.075f, h, 0.075f);
+    if (s[3]) DrawSegment(-w / 2, -0.10f, w, h);
+    if (s[4]) DrawSegment(-w / 2 - h, -0.075f, h, 0.075f);
+    if (s[5]) DrawSegment(-w / 2 - h, 0.025f, h, 0.075f);
+    if (s[6]) DrawSegment(-w / 2, -0.012f, w, h);
+}
+
+static void DrawStatusWord(const char* word)
+{
+    int length = 0;
+
+    while (word[length] != '\0')
+        length++;
+
+    const float spacing = 0.15f;
+
+    float startX = -((length - 1) * spacing) / 2.0f;
+
+    for (int i = 0; i < length; i++)
+    {
+        glPushMatrix();
+
+        glTranslatef(startX + i * spacing, 0.0f, 0.0f);
+
+        DrawStatusLetter(word[i]);
+
+        glPopMatrix();
+    }
+}
+
+// ==================================================
+// SCREENS
+// ==================================================
+
+static const float SCREEN_W = 1.05f;
+static const float SCREEN_H = 1.15f;
+
+// Black screen background and a raised frame made of four bars
+static void DrawScreenFrame()
+{
+    const float border = 0.05f;
+
+    SetPanelColor(0.02f, 0.02f, 0.02f);
+    DrawBoxAt(0.0f, 0.0f, 0.005f, SCREEN_W, SCREEN_H, 0.01f);
+
+    SetPanelColor(0.70f, 0.72f, 0.75f);
+    DrawBoxAt(0.0f, (SCREEN_H + border) / 2.0f, 0.03f, SCREEN_W + 2 * border, border, 0.06f);
+    DrawBoxAt(0.0f, -(SCREEN_H + border) / 2.0f, 0.03f, SCREEN_W + 2 * border, border, 0.06f);
+    DrawBoxAt(-(SCREEN_W + border) / 2.0f, 0.0f, 0.03f, border, SCREEN_H, 0.06f);
+    DrawBoxAt((SCREEN_W + border) / 2.0f, 0.0f, 0.03f, border, SCREEN_H, 0.06f);
+}
+
+static void DrawCountdownScreen(int countdown)
+{
+    glPushMatrix();
+    glTranslatef(-0.65f, 1.85f, 0.0f);
+
+    DrawScreenFrame();
+
+    // Digits are "self lit": draw them without lighting or texture
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glColor3f(0.0f, 1.0f, 0.2f);
+
+    glTranslatef(0.0f, 0.0f, 0.025f);
+    DrawCountdownNumber(countdown);
+
+    glPopAttrib();
+    glPopMatrix();
+}
+
+static void DrawStatusScreen(int texture)
+{
+    const float hw = 0.50f;
+    const float hh = 0.55f;
+    const float vBottom = SCREEN2_FLIP_V ? 1.0f : 0.0f;
+    const float vTop = SCREEN2_FLIP_V ? 0.0f : 1.0f;
+
+    glPushMatrix();
+    glTranslatef(0.65f, 1.85f, 0.0f);
+
+    DrawScreenFrame();
+
+    // Lighting off, so the dark material does not blacken the image
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
+    glDisable(GL_LIGHTING);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glColor3f(1.0f, 1.0f, 1.0f);
+
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glTexCoord2f(0.0f, vBottom); glVertex3f(-hw, -hh, 0.025f);
+    glTexCoord2f(1.0f, vBottom); glVertex3f(hw, -hh, 0.025f);
+    glTexCoord2f(1.0f, vTop);    glVertex3f(hw, hh, 0.025f);
+    glTexCoord2f(0.0f, vTop);    glVertex3f(-hw, hh, 0.025f);
+    glEnd();
+
+    glDisable(GL_TEXTURE_2D);
+    glPopAttrib();
+
+    glPopMatrix();
+}
+
+// ==================================================
+// ROCKET CONTROL PANEL
+// ==================================================
+
+void RocketControlPanel::init()
+{
+    countdown = 10;
+    timer = 0.0f;
+
+    countingDown = false;
+    flying = false;
+
+    screen2 = LoadTexture((char*)"textures/screen2.bmp");
+}
+
+void RocketControlPanel::update(float dt)
+{
+    if (!countingDown)
+        return;
+
+    timer += dt;
+
+    while (timer >= 1.0f && countdown > 0)
+    {
+        timer -= 1.0f;
+        countdown--;
+    }
+
+    if (countdown == 0)
+    {
+        countingDown = false;
+    }
+}
+
+void RocketControlPanel::startCountdown()
+{
+    countdown = 10;
+    timer = 0.0f;
+
+    countingDown = true;
+    flying = false;
+}
+
+void RocketControlPanel::setFlying()
+{
+    countingDown = false;
+    flying = true;
+}
+
+void RocketControlPanel::draw() const
+{
+    glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT);
+    glDisable(GL_TEXTURE_2D);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    glRotatef(rotationY, 0.0f, 1.0f, 0.0f);
+
+    DrawDesk();
+    DrawControlPanelBody();
+    DrawControlDeck();
+    DrawDeckControls();
+    DrawCountdownScreen(countdown);
+    DrawStatusScreen(screen2);
+
+    glPopMatrix();
+    glPopAttrib();
+}

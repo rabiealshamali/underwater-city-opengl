@@ -1,0 +1,208 @@
+#include <windows.h>
+#include <GL/gl.h>
+#include <cmath>
+
+#include "../include/RocketPlatform.h"
+
+static const float PI = 3.14159265f;
+
+// Sets both the current color and the material, so the color is correct
+// with lighting on or off, and with GL_COLOR_MATERIAL on or off.
+static void SetPlatformColor(float r, float g, float b)
+{
+    GLfloat color[] = { r, g, b, 1.0f };
+
+    glColor3f(r, g, b);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
+}
+
+// Cylinder along the Y axis. All faces are counter-clockwise from outside.
+static void DrawCylinder(float radius, float bottomY, float topY, int segments = 48)
+{
+    int i;
+
+    // Sides
+    glBegin(GL_QUAD_STRIP);
+    for (i = 0; i <= segments; i++)
+    {
+        float angle = 2.0f * PI * i / segments;
+        float c = cosf(angle);
+        float s = sinf(angle);
+        float u = (float)i / segments;
+
+        glNormal3f(c, 0.0f, s);
+        glTexCoord2f(u, 0.0f);
+        glVertex3f(radius * c, bottomY, radius * s);
+        glTexCoord2f(u, 1.0f);
+        glVertex3f(radius * c, topY, radius * s);
+    }
+    glEnd();
+
+    // Top cap (angle goes backwards so the face points up)
+    glBegin(GL_TRIANGLE_FAN);
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glTexCoord2f(0.5f, 0.5f);
+    glVertex3f(0.0f, topY, 0.0f);
+    for (i = segments; i >= 0; i--)
+    {
+        float angle = 2.0f * PI * i / segments;
+        float c = cosf(angle);
+        float s = sinf(angle);
+
+        glTexCoord2f(0.5f + 0.5f * c, 0.5f + 0.5f * s);
+        glVertex3f(radius * c, topY, radius * s);
+    }
+    glEnd();
+
+    // Bottom cap (angle goes forwards so the face points down)
+    glBegin(GL_TRIANGLE_FAN);
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glTexCoord2f(0.5f, 0.5f);
+    glVertex3f(0.0f, bottomY, 0.0f);
+    for (i = 0; i <= segments; i++)
+    {
+        float angle = 2.0f * PI * i / segments;
+        float c = cosf(angle);
+        float s = sinf(angle);
+
+        glTexCoord2f(0.5f + 0.5f * c, 0.5f + 0.5f * s);
+        glVertex3f(radius * c, bottomY, radius * s);
+    }
+    glEnd();
+}
+
+// Box centered on the origin, with normals
+static void DrawPlatformBox(float width, float height, float depth)
+{
+    float x = width / 2.0f;
+    float y = height / 2.0f;
+    float z = depth / 2.0f;
+
+    glBegin(GL_QUADS);
+
+    glNormal3f(0.0f, 0.0f, 1.0f);     // front
+    glVertex3f(-x, -y, z); glVertex3f(x, -y, z);
+    glVertex3f(x, y, z);   glVertex3f(-x, y, z);
+
+    glNormal3f(0.0f, 0.0f, -1.0f);    // back
+    glVertex3f(x, -y, -z); glVertex3f(-x, -y, -z);
+    glVertex3f(-x, y, -z); glVertex3f(x, y, -z);
+
+    glNormal3f(-1.0f, 0.0f, 0.0f);    // left
+    glVertex3f(-x, -y, -z); glVertex3f(-x, -y, z);
+    glVertex3f(-x, y, z);   glVertex3f(-x, y, -z);
+
+    glNormal3f(1.0f, 0.0f, 0.0f);     // right
+    glVertex3f(x, -y, z);  glVertex3f(x, -y, -z);
+    glVertex3f(x, y, -z);  glVertex3f(x, y, z);
+
+    glNormal3f(0.0f, 1.0f, 0.0f);     // top
+    glVertex3f(-x, y, z);  glVertex3f(x, y, z);
+    glVertex3f(x, y, -z);  glVertex3f(-x, y, -z);
+
+    glNormal3f(0.0f, -1.0f, 0.0f);    // bottom
+    glVertex3f(-x, -y, -z); glVertex3f(x, -y, -z);
+    glVertex3f(x, -y, z);   glVertex3f(-x, -y, z);
+
+    glEnd();
+}
+
+// Circular elevated base with a wider lower rim and a central launch pad
+static void DrawBase()
+{
+    SetPlatformColor(0.10f, 0.28f, 0.42f);
+    DrawCylinder(5.25f, 0.0f, 0.15f);       // lower rim
+
+    SetPlatformColor(0.15f, 0.45f, 0.65f);
+    DrawCylinder(5.0f, 0.15f, 0.55f);       // main deck
+
+    SetPlatformColor(0.30f, 0.30f, 0.34f);
+    DrawCylinder(1.4f, 0.55f, 0.65f);       // launch pad
+
+    SetPlatformColor(0.95f, 0.80f, 0.10f);
+    DrawCylinder(1.0f, 0.65f, 0.66f);       // yellow ring
+
+    SetPlatformColor(0.12f, 0.12f, 0.14f);
+    DrawCylinder(0.8f, 0.66f, 0.67f);       // dark center
+}
+
+static const float COLUMN_DISTANCE = 2.8f;
+
+static float ColumnAngle(int i)
+{
+    return PI / 4.0f + i * PI / 2.0f;
+}
+
+// Four columns, each with a footing, two collars and a cap
+static void DrawColumns()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        glPushMatrix();
+        glTranslatef(COLUMN_DISTANCE * cosf(ColumnAngle(i)), 0.0f,
+                     COLUMN_DISTANCE * sinf(ColumnAngle(i)));
+
+        SetPlatformColor(0.95f, 0.45f, 0.10f);
+        DrawCylinder(0.25f, 0.55f, 4.35f, 32);
+
+        SetPlatformColor(0.30f, 0.30f, 0.34f);
+        DrawCylinder(0.45f, 0.55f, 0.75f, 32);   // footing
+        DrawCylinder(0.32f, 1.87f, 2.13f, 32);   // lower collar
+        DrawCylinder(0.32f, 3.87f, 4.13f, 32);   // upper collar
+        DrawCylinder(0.35f, 4.35f, 4.50f, 32);   // cap
+
+        glPopMatrix();
+    }
+}
+
+// Horizontal connections only (no diagonals). The center stays open.
+static void DrawHorizontalBeams()
+{
+    const float beamLevels[] = { 2.0f, 4.0f };
+    const float beamThickness = 0.18f;
+
+    SetPlatformColor(0.95f, 0.45f, 0.10f);
+
+    for (int level = 0; level < 2; level++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            float x1 = COLUMN_DISTANCE * cosf(ColumnAngle(i));
+            float z1 = COLUMN_DISTANCE * sinf(ColumnAngle(i));
+            float x2 = COLUMN_DISTANCE * cosf(ColumnAngle(i + 1));
+            float z2 = COLUMN_DISTANCE * sinf(ColumnAngle(i + 1));
+
+            float dx = x2 - x1;
+            float dz = z2 - z1;
+            float length = sqrtf(dx * dx + dz * dz);
+
+            glPushMatrix();
+            glTranslatef((x1 + x2) / 2.0f, beamLevels[level], (z1 + z2) / 2.0f);
+            glRotatef(atan2f(-dz, dx) * 180.0f / PI, 0.0f, 1.0f, 0.0f);
+            DrawPlatformBox(length, beamThickness, beamThickness);
+            glPopMatrix();
+        }
+    }
+}
+
+void RocketPlatform::init()
+{
+}
+
+void RocketPlatform::draw() const
+{
+    // Save the states we change, and restore them at the end
+    glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT);
+
+    glDisable(GL_TEXTURE_2D);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+
+    DrawBase();
+    DrawColumns();
+    DrawHorizontalBeams();
+
+    glPopMatrix();
+    glPopAttrib();
+}

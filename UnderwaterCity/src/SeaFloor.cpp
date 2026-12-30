@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <string>
 #include <GL/gl.h>
 #include <cmath>
 
@@ -13,6 +14,16 @@ SeaFloor::SeaFloor()
 void SeaFloor::init()
 {
     textureID = LoadTexture("textures/sand.bmp", 255);
+
+    std::string message =
+        "Sand Texture ID: " + std::to_string(textureID) + "\n";
+
+    OutputDebugStringA(message.c_str());
+
+    if (textureID == 0)
+        OutputDebugStringA("ERROR: Sand texture failed to load!\n");
+    else
+        OutputDebugStringA("Sand texture loaded successfully!\n");
 }
 
 void SeaFloor::draw() const

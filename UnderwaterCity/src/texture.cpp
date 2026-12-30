@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include <../include/gl.h>
-#include <../include/glu.h>
+#include <gl.h>
+#include <glu.h>
 #include "../include/texture.h"
 
 int num_texture = -1;

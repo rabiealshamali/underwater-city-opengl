@@ -31,6 +31,10 @@
     <ClCompile Include="src\House.cpp" />
     <ClCompile Include="src\math3d.cpp" />
     <ClCompile Include="src\Model_3DS.cpp" />
+    <ClCompile Include="src\Roads.cpp" />
+    <ClCompile Include="src\Rocket.cpp" />
+    <ClCompile Include="src\RocketControlPanel.cpp" />
+    <ClCompile Include="src\RocketPlatform.cpp" />
     <ClCompile Include="src\Scene.cpp" />
     <ClCompile Include="src\SeaFloor.cpp" />
     <ClCompile Include="src\StoneHouse.cpp" />
@@ -72,6 +76,10 @@
     <ClInclude Include="include\House.h" />
     <ClInclude Include="include\math3d.h" />
     <ClInclude Include="include\Model_3DS.h" />
+    <ClInclude Include="include\Roads.h" />
+    <ClInclude Include="include\Rocket.h" />
+    <ClInclude Include="include\RocketControlPanel.h" />
+    <ClInclude Include="include\RocketPlatform.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\SeaFloor.h" />
@@ -142,8 +150,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>gdiplus.lib;GLU32.LIB;glut.lib;glut32.lib;OPENGL32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Projects\underwater-city-opengl\UnderwaterCity\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
