@@ -74,8 +74,8 @@ void StoneHouse::draw() const
     codeTable.draw(0.0f, 0.0f, -0.9f, 0);
     codeChair.draw(0.9f, 0.0f, -0.9f, -90);
 
-    place(bed, -0.9f, 3.0f, 1.7f, 90, 1.4f);
-    place(lamp, 1.6f, 3.0f, 0.8f, 0, 1.4f);
+    place(bed, -0.9f, 3.0f, 1.7f, 90, 1.4f); 
+    place(lamp, 2.45f, 3.0f, 0.1f, 0, 1.4f);
 
     glPopMatrix();
     glPopClientAttrib();
@@ -129,11 +129,14 @@ bool StoneHouse::solid(float x, float h, float z) const
         if (r > 1.75f && a > 96 && a < 104) return true;
     }
 
+    if (r > 1.55f && a >= 100 && a < 250 && h < stepTop(a) + 0.1f) return true; // ãäÚ ÇÎÊÑÇÞ ÇÓÝá ÇáÏÑÌ 
+
     // furniture
-    if (h < 0.8f && x < -1.75f && fabsf(z) < 0.95f) return true;               // sofa
-    //if (h < 0.8f && fabsf(x) < 0.55f && fabsf(z + 0.9f) < 0.45f) return true;  // table
-    if (h > 3 && h < 3.9f && x > -1.8f && x < 0.0f && z > 1.15f && z < 2.25f) return true;  // bed
-    if (h < 1.1f && fabsf(x - 0.9f) < 0.3f && fabsf(z + 0.9f) < 0.3f) return true;  // chair
+    if (h < 0.8f && x < -1.75f && fabsf(z) < 0.95f) return true;                             // sofa 
+    if (h < 1.6f && fabsf(x) < 0.62f && fabsf(z + 0.9f) < 0.48f) return true;                // table
+    if (h < 1.1f && fabsf(x - 0.9f) < 0.3f && fabsf(z + 0.9f) < 0.3f) return true;           // chair áÇäå ÇáãÚÊãÏ ÇáãÑÓæã ÈßæÏ
+    if (h > 3 && h < 3.9f && x > -1.8f && x < 0.0f && z > 1.15f && z < 2.25f) return true;   // bed
+    if (h > 3 && h < 4.8f && fabsf(x - 2.45f) < 0.3f && fabsf(z - 0.1f) < 0.3f) return true; // lamp
     return false;
 }
 
@@ -155,6 +158,7 @@ bool StoneHouse::ground(float x, float y, float z, float& outY) const
     bool opening = r > 1.75f && a >= 100 && a < 237.5f;
     if (!opening && 3.0f <= reach) top = 3.0f;
     outY = top * SH + EYE;
+    if (r > 1.55f && a >= 100 && a < 250 && stepTop(a) <= reach) top = stepTop(a);
     return true;
 }
 

@@ -31,6 +31,20 @@ void Camera::update(const bool* keys, float dt)
     if (y < 0.5f) y = 0.5f;   // don't go under the floor
 }
 
+void Camera::processMouseMove(float deltaX, float deltaY)
+{
+    const float sensitivity = 0.0036f;
+
+    yaw += deltaX * sensitivity;
+    pitch -= deltaY * sensitivity;
+
+    if (pitch > 1.4f)
+        pitch = 1.4f;
+
+    if (pitch < -1.4f)
+        pitch = -1.4f;
+}
+
 void Camera::apply() const
 {
     float dx = sinf(yaw) * cosf(pitch);

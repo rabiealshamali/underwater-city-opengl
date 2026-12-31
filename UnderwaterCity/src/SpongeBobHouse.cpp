@@ -247,6 +247,12 @@ bool SpongeBobHouse::isBlocked(float x, float y, float z) const
     float d = sqrtf(lx * lx + lz * lz);
 
     if (ly >= 5.8f) return false;                  // ›Êﬁ «·”ÿÕ
+    if (ly < 1.9f)   // «·√À«À
+    {
+        if (lx > -1.27f && lx < -0.45f && lz > -1.05f && lz < 0.3f) return true;   // «· Œ 
+        if (lx > 0.65f && lx < 1.25f && lz > -1.0f && lz < 0.3f) return true;      // «·ﬂ‰»…
+        if (lx > -0.4f && lx < 0.65f && lz > -1.35f && lz < -0.6f) return true;    // «·ÿ«Ê·… Ê«·„’»«Õ
+    }
     if (d <= 1.7f && ly <= 5.15f) return false;    // œ«Œ· «·„‰“·
     if (d >= 2.45f) return false;                  // Œ«—Ã «·„‰“·
     if (doorAngle > 70.0f && fabsf(lx) < 0.45f && lz > 0 && ly <= 2.55f)
