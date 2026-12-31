@@ -3,8 +3,24 @@
 class SceneObject
 {
 public:
+    virtual void init() {}
+
+    virtual void draw() const = 0;
+
+    virtual void drawTransparent() const {}
+
+    virtual void update(float dt) {}
+
     virtual ~SceneObject() {}
-    virtual void draw() const = 0;          // solid parts
-    virtual void drawTransparent() const {} // glass and water
-    virtual void update(float dt) {}        // animation
+
+    //hadi ÇĞÇ ÈÏßä ÇŞÊÑÍ ÇÓãÇÚíá ßá ãíä íÍÇæá íÔÊÛá Úáì ÌÒÁ ãÍÏÏ ãÔÇä íÊÚÑİ ãíä ÇÔÊÛá åÇÏ ÇáÔí 
+
+    virtual bool isBlocked(float x, float y, float z) const { return false; }
+    
+    virtual float distanceToDoor(float x, float z) const { return 100000.0f; }
+
+    virtual void interact(float x, float y, float z) {}
+    
+    virtual bool ground(float x, float y, float z, float& outY) const { return false; }
+
 };

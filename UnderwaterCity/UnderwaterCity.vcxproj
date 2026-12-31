@@ -21,14 +21,41 @@
   <ItemGroup>
     <ClCompile Include="include\Scene.cpp" />
     <ClCompile Include="src\camera.cpp" />
+    <ClCompile Include="src\Fish.cpp" />
+    <ClCompile Include="src\GLTexture.cpp" />
+    <ClCompile Include="src\RockHouse.cpp" />
+    <ClCompile Include="src\SpongeBobHouse.cpp" />
+    <ClCompile Include="src\math3d.cpp" />
+    <ClCompile Include="src\Model_3DS.cpp" />
     <ClCompile Include="src\SeaFloor.cpp" />
+    <ClCompile Include="src\StoneHouse.cpp" />
+    <ClCompile Include="src\texture.cpp" />
     <ClCompile Include="src\underwater-city.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\camera.h" />
+    <ClInclude Include="include\Fish.h" />
+    <ClInclude Include="include\Furniture.h" />
+    <ClInclude Include="include\gltexture.h" />
+    <ClInclude Include="include\Model_3DS.h" />
+    <ClInclude Include="include\RockHouse.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\SeaFloor.h" />
+    <ClInclude Include="include\SpongeBobHouse.h" />
+    <ClInclude Include="include\StoneHouse.h" />
+    <ClInclude Include="include\texture.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="D:\Manara_Scaene\Manara_Scaene\pictures\wood.bmp" />
+    <Image Include="models\fish\fish.bmp" />
+    <Image Include="textures\code.png" />
+    <Image Include="textures\floor.bmp" />
+    <Image Include="textures\sand.bmp" />
+    <Image Include="textures\wood.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="models\fish\underwater_fish.3ds" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -86,14 +113,15 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>E:\project\UnderwaterCity\include;C:\Projects\underwater-city-opengl\UnderwaterCity\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -109,7 +137,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -123,6 +152,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -138,6 +169,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

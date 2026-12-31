@@ -3,9 +3,18 @@
 #include <glu.h>      // Header File For The GLu32 Library
 #include <glaux.h>    // Header File For The Glaux Library
 #include <cmath>
-#include "Camera.h"
-#include "Scene.h"
-#include "SeaFloor.h"
+#include "../include/camera.h"
+#include "../include/Scene.h"
+#include "../include/SeaFloor.h"
+#include "../include/House.h"
+#include "../include/GLTexture.h"
+#include <texture.h>
+#include "../include/Fish.h"
+#include "../include/SpongeBobHouse.h"
+#include "../include/StoneHouse.h"
+#include "../include/RockHouse.h"
+GLTexture testTexture;
+GLuint primitiveTexture = 0;
 
 
 HDC      hDC = NULL;    // Private GDI Device Context
@@ -57,15 +66,41 @@ int InitGL(GLvoid)                    // All Setup For OpenGL Goes Here
     return TRUE;                    // Initialization Went OK
 }
 
+
+//
+//
+//
+//
+//
 int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glLoadIdentity();
     
-    scene.draw();       // draw all objects
+    // Apply camera position and direction
+    camera.apply();
 
+    scene.draw();       // draw all objects
     return TRUE;
 }
+//
+//
+//
+//
+//
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 GLvoid KillGLWindow(GLvoid)                // Properly Kill The Window
 {
@@ -329,6 +364,14 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
         ReSizeGLScene(LOWORD(lParam), HIWORD(lParam));  // LoWord=Width, HiWord=Height
         return 0;                // Jump Back
     }
+    //case WM_MOUSEMOVE:
+    //{
+    //    int xpos = LOWORD(lParam);
+    //    int ypos = HIWORD(lParam);
+
+    //    camera.processMouseMove(xpos, ypos);
+    //    return 0;
+    //}
     }
 
     // Pass All Unhandled Messages To DefWindowProc
@@ -354,7 +397,22 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     {
         return 0;                  // Quit If Window Was Not Created
     }
-    scene.add(new SeaFloor());   // add this line above: while (!done)
+    
+    
+    
+    scene.add(new SeaFloor());
+    scene.add(new Fish());
+    SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
+    house->setPlayerNear(true);
+    scene.add(house);
+    scene.add(new StoneHouse(25.0f, 6.0f));
+
+	RockHouse* rockHouse = new RockHouse(6.0f, 7.0f);
+    scene.add(rockHouse);
+
+    // Initialize all scene objects
+    scene.init();
+    lastTime = GetTickCount();
     while (!done)                  // Loop That Runs While done=FALSE
     {
         if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))  // Is There A Message Waiting?
@@ -380,8 +438,35 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
                 }
                 else                // Not Time To Quit, Update Screen
                 {
-                    DrawGLScene();          // Draw The Scene
-                    SwapBuffers(hDC);        // Swap Buffers (Double Buffering)
+                    DWORD currentTime = GetTickCount();
+                    float dt = (currentTime - lastTime) / 1000.0f;
+                    lastTime = currentTime;
+
+                    if (dt > 0.1f) dt = 0.1f;
+                    float ox, oy, oz, x, y, z;
+                    camera.getPosition(ox, oy, oz);
+                    camera.update(keys, dt);
+                    camera.getPosition(x, y, z);
+                    scene.resolve(ox, oy, oz, x, y, z);
+                  
+                    float g;
+                    if (scene.ground(x,y,z,g)) y = g;
+                    
+                    
+                    camera.setPosition(x, y, z);
+                   if (keys['F']) { keys['F'] = false; scene.interact(x, y, z); }
+
+                   if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(); }
+                   if (keys['X']) { keys['X'] = false; rockHouse->tvChannel(x, z); }
+
+                    scene.update(dt);
+
+
+
+
+
+                    DrawGLScene();
+                    SwapBuffers(hDC);
                 }
             }
 
