@@ -12,6 +12,7 @@
 #include "../include/Fish.h"
 #include "../include/EntertainmentArea.h"
 #include <windowsx.h>
+#include "../include/Bubbles.h"
 #include "../include/Environment.h"
 
 GLTexture testTexture;
@@ -410,6 +411,13 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     {
         return 0;                  // Quit If Window Was Not Created
     }
+    Bubbles* bubbles = new Bubbles();
+
+    bubbles->addSource(-20.0f, 0.0f, -30.0f);
+    bubbles->addSource(15.0f, 0.0f, -10.0f);
+    bubbles->addSource(30.0f, 0.0f, 20.0f);
+
+    scene.add(bubbles);
     scene.add(new SeaFloor());
     scene.add(new Fish());
     scene.add(new EntertainmentArea());

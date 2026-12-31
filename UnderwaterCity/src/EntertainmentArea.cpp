@@ -237,30 +237,30 @@ void EntertainmentArea::draw() const
     glPopAttrib();
 }
 
-void EntertainmentArea::drawTransparent() const
-{
-    static const float sources[][2] = { { -24, -35 }, { -7, -12 }, { 11, -28 }, { 27, -18 }, { 30, -31 } };
-
-    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_POINT_BIT);
-    glDisable(GL_LIGHTING);
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_POINT_SMOOTH);
-    glDepthMask(GL_FALSE);
-    glPointSize(5.0f);
-
-    glBegin(GL_POINTS);
-    for (int s = 0; s < 5; ++s)
-        for (int i = 0; i < 8; ++i)
-        {
-            float height = fmodf(time * 1.2f + i * 1.1f + s, 9.0f);
-            glColor4f(0.85f, 0.97f, 1.0f, 0.8f * (1.0f - height / 9.0f));
-            glVertex3f(AREA_OFFSET_X + sources[s][0] + 0.3f * sinf(height * 3.0f + i),
-                       0.3f + height,
-                       AREA_OFFSET_Z + sources[s][1] + 0.3f * cosf(height * 2.0f + i));
-        }
-    glEnd();
-
-    glPopAttrib();
-}
+//void EntertainmentArea::drawTransparent() const
+//{
+//    static const float sources[][2] = { { -24, -35 }, { -7, -12 }, { 11, -28 }, { 27, -18 }, { 30, -31 } };
+//
+//    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_POINT_BIT);
+//    glDisable(GL_LIGHTING);
+//    glDisable(GL_TEXTURE_2D);
+//    glEnable(GL_BLEND);
+//    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+//    glEnable(GL_POINT_SMOOTH);
+//    glDepthMask(GL_FALSE);
+//    glPointSize(5.0f);
+//
+//    glBegin(GL_POINTS);
+//    for (int s = 0; s < 5; ++s)
+//        for (int i = 0; i < 8; ++i)
+//        {
+//            float height = fmodf(time * 1.2f + i * 1.1f + s, 9.0f);
+//            glColor4f(0.85f, 0.97f, 1.0f, 0.8f * (1.0f - height / 9.0f));
+//            glVertex3f(AREA_OFFSET_X + sources[s][0] + 0.3f * sinf(height * 3.0f + i),
+//                       0.3f + height,
+//                       AREA_OFFSET_Z + sources[s][1] + 0.3f * cosf(height * 2.0f + i));
+//        }
+//    glEnd();
+//
+//    glPopAttrib();
+//}
