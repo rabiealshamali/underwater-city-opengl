@@ -194,7 +194,7 @@ void Model_3DS::Load(char* name)
 			temp = strrchr(name, '\\');
 
 		// Allocate space for the path
-		path = new char[strlen(name) - strlen(temp) + 1];
+		path = new char[strlen(name) - strlen(temp) + 2];   // + the slash and the \0
 
 		// Get a pointer to the end of the path and name
 		char* src = name + strlen(name) - 1;

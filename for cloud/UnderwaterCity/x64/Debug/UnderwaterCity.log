@@ -1,0 +1,38 @@
+﻿  Scene.cpp
+  camera.cpp
+  Fish.cpp
+  GLTexture.cpp
+  math3d.cpp
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\GLTexture.cpp(17,18): error C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  Model_3DS.cpp
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\Model_3DS.cpp(160,2): error C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\Model_3DS.cpp(182,10): error C4996: 'strtok': This function or variable may be unsafe. Consider using strtok_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\Model_3DS.cpp(212,11): error C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\Model_3DS.cpp(891,2): error C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  SeaFloor.cpp
+  texture.cpp
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\texture.cpp(28,12): error C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  underwater-city.cpp
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(119,11): error C2664: 'BOOL UnregisterClassW(LPCWSTR,HINSTANCE)': cannot convert argument 1 from 'const char [7]' to 'LPCWSTR'
+      D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(119,27):
+      Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or parenthesized function-style cast
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winuser.h(4319,1):
+      see declaration of 'UnregisterClassW'
+      D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(119,11):
+      while trying to match the argument list '(const char [7], HINSTANCE)'
+  
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(157,24): error C2440: '=': cannot convert from 'const char [7]' to 'LPCWSTR'
+      D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(157,24):
+      Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or parenthesized function-style cast
+  
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(205,18): error C2664: 'HWND CreateWindowExW(DWORD,LPCWSTR,LPCWSTR,DWORD,int,int,int,int,HWND,HMENU,HINSTANCE,LPVOID)': cannot convert argument 2 from 'const char [7]' to 'LPCWSTR'
+      D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(206,9):
+      Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or parenthesized function-style cast
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\winuser.h(4445,1):
+      see declaration of 'CreateWindowExW'
+      D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(205,18):
+      while trying to match the argument list '(DWORD, const char [7], const char *, unsigned long, int, int, LONG, LONG, int, int, HINSTANCE, int)'
+  
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(232,7): warning C4838: conversion from 'int' to 'BYTE' requires a narrowing conversion
+D:\visual studio for openGL\underTheSea\underwater-city-opengl\UnderwaterCity\src\underwater-city.cpp(465,16): warning C4244: 'return': conversion from 'WPARAM' to 'int', possible loss of data
+  Generating Code...

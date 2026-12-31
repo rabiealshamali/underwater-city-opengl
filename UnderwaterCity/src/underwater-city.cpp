@@ -10,7 +10,9 @@
 #include "../include/GLTexture.h"
 #include <../include/texture.h>
 #include "../include/Fish.h"
+#include "../include/EntertainmentArea.h"
 #include <windowsx.h>
+#include "../include/Environment.h"
 
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
@@ -58,32 +60,38 @@ GLvoid ReSizeGLScene(GLsizei width, GLsizei height)    // Resize And Initialize 
 }
 
 
-int InitGL(GLvoid)                    // All Setup For OpenGL Goes Here
+
+int InitGL(GLvoid)
 {
-    glShadeModel(GL_SMOOTH);              // Enable Smooth Shading
-    glClearColor(0.0f, 0.25f, 0.45f, 1.0f);        // Black Background
-    glClearDepth(1.0f);                  // Depth Buffer Setup
-    glEnable(GL_DEPTH_TEST);              // Enables Depth Testing
-    glDepthFunc(GL_LEQUAL);                // The Type Of Depth Testing To Do
-    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);  // Really Nice Perspective Calculations
+    glShadeModel(GL_SMOOTH);
 
-    return TRUE;                    // Initialization Went OK
-}
+    glClearDepth(1.0f);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
 
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
+    // Initialize global lighting and underwater fog.
+    Environment::init();
 
-int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
-{
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glLoadIdentity();
-    
-    // Apply camera position and direction
-    camera.apply();
-
-    scene.draw();       // draw all objects
     return TRUE;
 }
 
+
+int DrawGLScene(GLvoid)
+{
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glLoadIdentity();
+
+    camera.apply();
+
+    // Update global light after applying the camera.
+    Environment::updateLighting();
+
+    scene.draw();
+
+    return TRUE;
+}
 GLvoid KillGLWindow(GLvoid)                // Properly Kill The Window
 {
     if (fullscreen)                    // Are We In Fullscreen Mode?
@@ -404,6 +412,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     }
     scene.add(new SeaFloor());
     scene.add(new Fish());
+    scene.add(new EntertainmentArea());
     // Initialize all scene objects
     scene.init();
     lastTime = GetTickCount();
@@ -439,6 +448,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
                     lastTime = currentTime;
 
                     camera.update(keys, dt);
+                    scene.update(dt);
 
                     DrawGLScene();
 
