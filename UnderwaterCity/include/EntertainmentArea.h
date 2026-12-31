@@ -12,7 +12,7 @@ public:
     void init() override;
     void update(float dt) override;
     void draw() const override;
-    void drawTransparent() const override;   // bubbles
+    //void drawTransparent() const override;   // bubbles
 
 private:
     enum ModelId
