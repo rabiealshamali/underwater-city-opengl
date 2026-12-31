@@ -1,5 +1,13 @@
 # Ignore everything inside UnderwaterCity/
 UnderwaterCity/*
+for cloud/*
+for cloud
+
+"for cloud/"
+"for cloud.zip"
+
+for\ cloud/
+for\ cloud.zip
 
 # ...but keep these folders (and their contents)
 !UnderwaterCity/models/
