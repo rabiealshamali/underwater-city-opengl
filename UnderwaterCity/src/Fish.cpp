@@ -3,7 +3,7 @@
 #include <GL/gl.h>
 
 #include "../include/Fish.h"
-//( Úãí ÓãÚæ åæä ÍÇæá ÇäÊ ÊÍØÊ ãÊÛíÑÇÊ ãÔÇä ãßÇä ÇáÓãßÉ  æÇáÍÌã æåíß ÔÛáÇÊ ÇÍÓä ãÔÇä äÕíÑ äÊÚãá ãÚÇåÇ ( ÇŞÊÑÇÍ
+
 void Fish::init()
 {
     char modelPath[] = "models/Fish/underwater_fish.3ds";

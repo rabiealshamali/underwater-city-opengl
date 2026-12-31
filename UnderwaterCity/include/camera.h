@@ -15,6 +15,6 @@ public:
     void setPosition(float px, float py, float pz) { x = px; y = py; z = pz; }
 
 private:
-    float x, y, z;     // position
-    float yaw, pitch;  // viewing angles (radians)
+    float x, y, z;
+    float yaw, pitch;
 };

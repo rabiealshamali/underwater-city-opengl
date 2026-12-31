@@ -1,7 +1,7 @@
 #include <windows.h>    // Header File For Windows
-#include <gl.h>      // Header File For The OpenGL32 Library
-#include <glu.h>      // Header File For The GLu32 Library
-#include <glaux.h>    // Header File For The Glaux Library
+#include <../include/gl.h>      // Header File For The OpenGL32 Library
+#include <../include/glu.h>      // Header File For The GLu32 Library
+#include <../include/glaux.h>    // Header File For The Glaux Library
 #include <cmath>
 #include "../include/camera.h"
 #include "../include/Scene.h"
@@ -13,6 +13,9 @@
 #include "../include/SpongeBobHouse.h"
 #include "../include/StoneHouse.h"
 #include "../include/RockHouse.h"
+#include <../include/texture.h>
+#include "../include/EntertainmentArea.h"
+
 #include <windowsx.h>
 
 GLTexture testTexture;
@@ -36,11 +39,10 @@ DWORD  lastTime = 0;
 //scene
 Scene scene;
 
-// mouse
 bool mouseInitialized = false;
+bool ignoreMouseMove = false;
 int previousMouseX = 0;
 int previousMouseY = 0;
-
 
 LRESULT  CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);  // Declaration For WndProc
 
@@ -64,16 +66,21 @@ GLvoid ReSizeGLScene(GLsizei width, GLsizei height)    // Resize And Initialize 
 }
 
 
-int InitGL(GLvoid)                    // All Setup For OpenGL Goes Here
-{
-    glShadeModel(GL_SMOOTH);              // Enable Smooth Shading
-    glClearColor(0.0f, 0.25f, 0.45f, 1.0f);        // Black Background
-    glClearDepth(1.0f);                  // Depth Buffer Setup
-    glEnable(GL_DEPTH_TEST);              // Enables Depth Testing
-    glDepthFunc(GL_LEQUAL);                // The Type Of Depth Testing To Do
-    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);  // Really Nice Perspective Calculations
 
-    return TRUE;                    // Initialization Went OK
+int InitGL(GLvoid)
+{
+    glShadeModel(GL_SMOOTH);
+
+    glClearDepth(1.0f);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
+    // Initialize global lighting and underwater fog.
+    Environment::init();
+
+    return TRUE;
 }
 
 
@@ -86,11 +93,14 @@ int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glLoadIdentity();
-    
-    // Apply camera position and direction
+
     camera.apply();
 
-    scene.draw();       // draw all objects
+    // Update global light after applying the camera.
+    Environment::updateLighting();
+
+    scene.draw();
+
     return TRUE;
 }
 //
@@ -246,7 +256,7 @@ BOOL CreateGLWindowA(const char* title, int width, int height, int bits, bool fu
     {
         KillGLWindow();                // Reset The Display
         MessageBoxA(NULL, "Window Creation Error.", "ERROR", MB_OK | MB_ICONEXCLAMATION);
-        return FALSE;                // Return FALSE
+        return FALSE;
     }
 
     static  PIXELFORMATDESCRIPTOR pfd =        // pfd Tells Windows How We Want Things To Be
@@ -430,7 +440,6 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     if (!CreateGLWindowA("Example", 640, 480, 16, fullscreen))
     {
         return 0;                  // Quit If Window Was Not Created
-    }
     
     
     
@@ -443,6 +452,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
 	RockHouse* rockHouse = new RockHouse(6.0f, 7.0f);
     scene.add(rockHouse);
+    scene.add(new EntertainmentArea());
 
     // Initialize all scene objects
     scene.init();
