@@ -45,6 +45,12 @@
     <ClCompile Include="src\SpongeBobHouse.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Environment.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\EntertainmentArea.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\StoneHouse.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -80,13 +86,10 @@
     <ClInclude Include="include\SpongeBobHouse.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\StoneHouse.h">
+    <ClInclude Include="include\EntertainmentArea.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Furniture.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\RockHouse.h">
+    <ClInclude Include="include\Environment.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -101,12 +104,6 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="models\fish\fish.bmp">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="D:\Manara_Scaene\Manara_Scaene\pictures\wood.bmp">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="textures\wood.bmp">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

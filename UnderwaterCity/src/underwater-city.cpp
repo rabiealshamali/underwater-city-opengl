@@ -8,7 +8,6 @@
 #include "../include/SeaFloor.h"
 #include "../include/House.h"
 #include "../include/GLTexture.h"
-#include <texture.h>
 #include "../include/Fish.h"
 #include "../include/SpongeBobHouse.h"
 #include "../include/StoneHouse.h"
@@ -17,6 +16,7 @@
 #include "../include/EntertainmentArea.h"
 
 #include <windowsx.h>
+#include "../include/Environment.h"
 
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
@@ -440,7 +440,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     if (!CreateGLWindowA("Example", 640, 480, 16, fullscreen))
     {
         return 0;                  // Quit If Window Was Not Created
-    
+    }
     
     
     scene.add(new SeaFloor());

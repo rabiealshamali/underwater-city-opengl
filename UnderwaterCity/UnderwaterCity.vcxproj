@@ -21,6 +21,8 @@
   <ItemGroup>
     <ClCompile Include="include\Scene.cpp" />
     <ClCompile Include="src\camera.cpp" />
+    <ClCompile Include="src\EntertainmentArea.cpp" />
+    <ClCompile Include="src\Environment.cpp" />
     <ClCompile Include="src\Fish.cpp" />
     <ClCompile Include="src\GLTexture.cpp" />
     <ClCompile Include="src\RockHouse.cpp" />
@@ -34,25 +36,22 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\camera.h" />
+    <ClInclude Include="include\EntertainmentArea.h" />
+    <ClInclude Include="include\Environment.h" />
     <ClInclude Include="include\Fish.h" />
-    <ClInclude Include="include\Furniture.h" />
     <ClInclude Include="include\gltexture.h" />
     <ClInclude Include="include\Model_3DS.h" />
-    <ClInclude Include="include\RockHouse.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\SeaFloor.h" />
     <ClInclude Include="include\SpongeBobHouse.h" />
-    <ClInclude Include="include\StoneHouse.h" />
     <ClInclude Include="include\texture.h" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="D:\Manara_Scaene\Manara_Scaene\pictures\wood.bmp" />
     <Image Include="models\fish\fish.bmp" />
     <Image Include="textures\code.png" />
     <Image Include="textures\floor.bmp" />
     <Image Include="textures\sand.bmp" />
-    <Image Include="textures\wood.bmp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="models\fish\underwater_fish.3ds" />

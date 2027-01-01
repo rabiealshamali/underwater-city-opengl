@@ -64,20 +64,6 @@ void Camera::processMouseMove(float deltaX, float deltaY)
         pitch = -1.4f;
 }
 
-void Camera::processMouseMove(float deltaX, float deltaY)
-{
-    const float sensitivity = 0.0036f;
-
-    yaw += deltaX * sensitivity;
-    pitch -= deltaY * sensitivity;
-
-    if (pitch > 1.4f)
-        pitch = 1.4f;
-
-    if (pitch < -1.4f)
-        pitch = -1.4f;
-}
-
 void Camera::apply() const
 {
     float dx = sinf(yaw) * cosf(pitch);
