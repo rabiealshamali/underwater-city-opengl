@@ -82,3 +82,22 @@ void Camera::apply() const
         0
     );
 }
+float Camera::getX() const
+{
+    return x;
+}
+
+float Camera::getZ() const
+{
+    return z;
+}
+
+float Camera::getForwardX() const
+{
+    return sinf(yaw);
+}
+
+float Camera::getForwardZ() const
+{
+    return -cosf(yaw);
+}
