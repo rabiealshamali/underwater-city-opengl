@@ -3,10 +3,13 @@
 #include <gl.h>
 #include "RocketControlPanel.h"
 #include "texture.h"
+#include "math3d.h"
 #include <GL/glu.h>
 // Local coordinates of the whole station:
 // +X = operator's right, +Y = up, +Z = toward the operator (front).
 static const float CONTROL_PANEL_SCALE = 1.40f;
+
+static bool drawingShadow = false;        // true: ignore the object's colors
 
 bool RocketControlPanel::hitTestLaunchButton(
     int mouseX,
@@ -93,6 +96,9 @@ bool RocketControlPanel::hitTestLaunchButton(
 
 static void SetPanelColor(float r, float g, float b)
 {
+    if (drawingShadow)    // keep the black set by drawShadow()
+        return;
+
     GLfloat color[] = { r, g, b, 1.0f };
 
     glColor3f(r, g, b);
@@ -744,6 +750,72 @@ void RocketControlPanel::draw() const
     bool blinkOn = ((int)(blinkTime * 4.0f) % 2) == 0;
     DrawStatusScreen(statusTextures[current], current, blinkOn);
 
+    glPopMatrix();
+    glPopAttrib();
+}
+
+void RocketControlPanel::drawShadow() const
+{
+    // Same as sunDirection in Environment.cpp (w = 0: directional)
+    const M3DVector4f sunDirection = { 0.3f, 1.0f, 0.5f, 0.0f };
+
+    // 1. Three points on the receiving plane (normal points up)
+    M3DVector3f p1 = { 0.0f, 0.0f, 1.0f };
+    M3DVector3f p2 = { 1.0f, 0.0f, 0.0f };
+    M3DVector3f p3 = { 0.0f, 0.0f, 0.0f };
+
+    // 2. Plane equation, then the shadow matrix
+    M3DVector4f planeEq;
+    M3DMatrix44f shadowMat;
+    m3dGetPlaneEquation(planeEq, p1, p2, p3);
+    m3dMakePlanarShadowMatrix(shadowMat, planeEq, sunDirection);
+
+    // 3. Soft shadow, without depth test, lighting or texture
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT |
+                 GL_TEXTURE_BIT | GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    // Black stays black even if a model turns its texture back on
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+    // Transparent black: the last number is the darkness (0 to 1)
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(0.0f, 0.0f, 0.0f, 0.4f);
+
+    // Stencil: darken each pixel only once, even where parts overlap
+    glEnable(GL_STENCIL_TEST);
+    glStencilFunc(GL_EQUAL, 0, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
+
+    // 4. Flatten everything drawn next onto the plane
+    glPushMatrix();
+    glMultMatrixf(shadowMat);
+    drawingShadow = true;
+
+    // Same transformations as draw()
+    glTranslatef(x, y, z);
+    glRotatef(rotationY, 0.0f, 1.0f, 0.0f);
+    glScalef(CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE);
+
+    DrawDesk();
+    DrawControlPanelBody();
+    DrawControlDeck();
+    DrawDeckControls();
+
+    // Screen frames only: digits and images lie inside their outline
+    for (int side = -1; side <= 1; side += 2)
+    {
+        glPushMatrix();
+        glTranslatef(side * 0.65f, 1.85f, 0.0f);
+        DrawScreenFrame();
+        glPopMatrix();
+    }
+
+    drawingShadow = false;
     glPopMatrix();
     glPopAttrib();
 }

@@ -3,14 +3,24 @@
 #include <cmath>
 
 #include "../include/RocketPlatform.h"
+#include "../include/Rocket.h"
+#include "../include/RocketControlPanel.h"
+#include "../include/math3d.h"
 
 static const float PI = 3.14159265f;
 static const float PLATFORM_SCALE = 1.60f;
+static const float DECK_TOP = 0.55f;      // main deck, before scaling
+static const float DECK_RADIUS = 5.0f;
+
+static bool drawingShadow = false;        // true: ignore the object's colors
 
 // Sets both the current color and the material, so the color is correct
 // with lighting on or off, and with GL_COLOR_MATERIAL on or off.
 static void SetPlatformColor(float r, float g, float b)
 {
+    if (drawingShadow)    // keep the black set by drawShadow()
+        return;
+
     GLfloat color[] = { r, g, b, 1.0f };
 
     glColor3f(r, g, b);
@@ -192,6 +202,15 @@ void RocketPlatform::init()
 
 void RocketPlatform::draw() const
 {
+    // All seabed shadows come before the solid objects (depth test is off)
+    drawShadow(0.0f, true);          // 0 = seabed height
+
+    if (panel != nullptr)
+        panel->drawShadow();
+
+    if (rocket != nullptr)
+        rocket->drawShadow(0.0f);    // 0 = seabed height
+
     // Save the states we change, and restore them at the end
     glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT);
 
@@ -202,9 +221,86 @@ void RocketPlatform::draw() const
     glScalef(PLATFORM_SCALE, PLATFORM_SCALE, PLATFORM_SCALE);
 
     DrawBase();
+
+    glPopMatrix();
+
+    // Deck shadows go after the deck (depth test is off) and before the
+    // columns (so they cover them). The stencil is cleared first, because
+    // the seabed shadows already marked pixels that the deck now covers.
+    glClear(GL_STENCIL_BUFFER_BIT);
+
+    float deckY = y + PLATFORM_SCALE * DECK_TOP;
+
+    drawShadow(deckY, false);        // columns and beams
+
+    if (rocket != nullptr)
+        rocket->drawDeckShadow(deckY, x, z,
+                               PLATFORM_SCALE * DECK_RADIUS);
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    glScalef(PLATFORM_SCALE, PLATFORM_SCALE, PLATFORM_SCALE);
+
     DrawColumns();
     DrawHorizontalBeams();
 
+    glPopMatrix();
+    glPopAttrib();
+}
+
+void RocketPlatform::drawShadow(float planeY, bool withBase) const
+{
+    // Same as sunDirection in Environment.cpp (w = 0: directional)
+    const M3DVector4f sunDirection = { 0.3f, 1.0f, 0.5f, 0.0f };
+
+    // 1. Three points on the receiving plane (normal points up)
+    M3DVector3f p1 = { 0.0f, planeY, 1.0f };
+    M3DVector3f p2 = { 1.0f, planeY, 0.0f };
+    M3DVector3f p3 = { 0.0f, planeY, 0.0f };
+
+    // 2. Plane equation, then the shadow matrix
+    M3DVector4f planeEq;
+    M3DMatrix44f shadowMat;
+    m3dGetPlaneEquation(planeEq, p1, p2, p3);
+    m3dMakePlanarShadowMatrix(shadowMat, planeEq, sunDirection);
+
+    // 3. Soft shadow, without depth test, lighting or texture
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT |
+                 GL_TEXTURE_BIT | GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    // Black stays black even if a model turns its texture back on
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+    // Transparent black: the last number is the darkness (0 to 1)
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(0.0f, 0.0f, 0.0f, 0.4f);
+
+    // Stencil: darken each pixel only once, even where parts overlap
+    glEnable(GL_STENCIL_TEST);
+    glStencilFunc(GL_EQUAL, 0, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
+
+    // 4. Flatten everything drawn next onto the plane
+    glPushMatrix();
+    glMultMatrixf(shadowMat);
+    drawingShadow = true;
+
+    // Same transformations and geometry as draw()
+    glTranslatef(x, y, z);
+    glScalef(PLATFORM_SCALE, PLATFORM_SCALE, PLATFORM_SCALE);
+
+    if (withBase)
+        DrawBase();
+
+    DrawColumns();
+    DrawHorizontalBeams();
+
+    drawingShadow = false;
     glPopMatrix();
     glPopAttrib();
 }

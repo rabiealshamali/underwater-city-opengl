@@ -101,7 +101,7 @@ int InitGL(GLvoid)
 //
 int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
 {
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     glLoadIdentity();
 
     camera.apply();
@@ -284,7 +284,7 @@ BOOL CreateGLWindowA(const char* title, int width, int height, int bits, bool fu
       0,                      // No Accumulation Buffer
       0, 0, 0, 0,                  // Accumulation Bits Ignored
       16,                      // 16Bit Z-Buffer (Depth Buffer)  
-      0,                      // No Stencil Buffer
+      8,                      // Stencil Buffer (used by the shadows)
       0,                      // No Auxiliary Buffer
       PFD_MAIN_PLANE,                // Main Drawing Layer
       0,                      // Reserved
@@ -473,8 +473,18 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     bubbles->addSource(15.0f, 0.0f, -10.0f);
     bubbles->addSource(30.0f, 0.0f, 20.0f);
 
-    scene.add(bubbles);
+    controlPanel = new RocketControlPanel();
+    rocket = new Rocket();
+    roads = new Roads();
+    RocketPlatform* platform = new RocketPlatform();
+    platform->rocket = rocket;
+    platform->panel = controlPanel;
+
+    // Order matters for the shadows: ground, then platform, then the rest
     scene.add(new SeaFloor());
+    scene.add(roads);
+    scene.add(platform);
+    scene.add(bubbles);
     //scene.add(new Fish());
     SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
     house->setPlayerNear(true);
@@ -486,12 +496,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(new EntertainmentArea());
 
     //scene.add(new Fish());
-    scene.add(new RocketPlatform());
-    controlPanel = new RocketControlPanel();
     scene.add(controlPanel);
-    rocket = new Rocket();
-    roads = new Roads();
-    scene.add(roads);
     scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
     scene.init();

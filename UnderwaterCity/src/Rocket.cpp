@@ -4,8 +4,12 @@
 #include <cstdio>
 
 #include "../include/Rocket.h"
+#include "../include/math3d.h"
 
 static const float PI = 3.14159265f;
+
+// Same as sunDirection in Environment.cpp (w = 0: directional)
+static const M3DVector4f SUN_DIRECTION = { 0.3f, 1.0f, 0.5f, 0.0f };
 static const float ROCKET_SCALE = 1.50f;
 
 // Launch settings
@@ -175,6 +179,87 @@ void Rocket::drawFlame() const
     glPopAttrib();
 }
 
+// Shared by the rocket and its shadow, so they always move together
+void Rocket::applyTransforms() const
+{
+    glTranslatef(x + sway, y + height, z);
+    glScalef(ROCKET_SCALE, ROCKET_SCALE, ROCKET_SCALE);
+
+    // Rotate around the middle of the rocket, not around its bottom.
+    // A negative angle around Z leans the nose toward +X.
+    glTranslatef(0.0f, PIVOT_HEIGHT, 0.0f);
+    glRotatef(-tilt, 0.0f, 0.0f, 1.0f);
+    glTranslatef(0.0f, -PIVOT_HEIGHT, 0.0f);
+}
+
+void Rocket::drawShadow(float planeY) const
+{
+    if (height > MAX_HEIGHT)
+        return;
+
+    // 1. Three points on the receiving plane (normal points up)
+    M3DVector3f p1 = { 0.0f, planeY, 1.0f };
+    M3DVector3f p2 = { 1.0f, planeY, 0.0f };
+    M3DVector3f p3 = { 0.0f, planeY, 0.0f };
+
+    // 2. Plane equation, then the shadow matrix
+    M3DVector4f planeEq;
+    M3DMatrix44f shadowMat;
+    m3dGetPlaneEquation(planeEq, p1, p2, p3);
+    m3dMakePlanarShadowMatrix(shadowMat, planeEq, SUN_DIRECTION);
+
+    // 3. Soft shadow, without depth test, lighting or texture
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT |
+                 GL_TEXTURE_BIT | GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    // Black stays black even if a model turns its texture back on
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+    // Transparent black: the last number is the darkness (0 to 1)
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(0.0f, 0.0f, 0.0f, 0.4f);
+
+    // Stencil: darken each pixel only once, even where parts overlap
+    glEnable(GL_STENCIL_TEST);
+    glStencilFunc(GL_EQUAL, 0, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
+
+    // 4. Flatten everything drawn next onto the plane
+    glPushMatrix();
+    glMultMatrixf(shadowMat);
+    applyTransforms();
+
+    body.Draw();
+    glass.Draw();
+
+    glPopMatrix();
+    glPopAttrib();
+
+    // Model_3DS::Draw() leaves these arrays enabled
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_NORMAL_ARRAY);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+}
+
+void Rocket::drawDeckShadow(float deckY, float centerX, float centerZ, float radius) const
+{
+    const float noseHeight = 10.74f;   // same as in getColliders()
+    const float margin = 1.0f;         // width of the nose
+
+    // Where the shadow of the nose lands on the deck plane
+    float h = y + height + noseHeight - deckY;
+    float dx = x + sway - h * SUN_DIRECTION[0] / SUN_DIRECTION[1] - centerX;
+    float dz = z - h * SUN_DIRECTION[2] / SUN_DIRECTION[1] - centerZ;
+
+    if (sqrtf(dx * dx + dz * dz) + margin <= radius)
+        drawShadow(deckY);
+}
+
 void Rocket::draw() const
 {
     if (height > MAX_HEIGHT)
@@ -191,14 +276,7 @@ void Rocket::draw() const
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
     glPushMatrix();
-    glTranslatef(x + sway, y + height, z);
-    glScalef(ROCKET_SCALE, ROCKET_SCALE, ROCKET_SCALE);
-
-    // Rotate around the middle of the rocket, not around its bottom.
-    // A negative angle around Z leans the nose toward +X.
-    glTranslatef(0.0f, PIVOT_HEIGHT, 0.0f);
-    glRotatef(-tilt, 0.0f, 0.0f, 1.0f);
-    glTranslatef(0.0f, -PIVOT_HEIGHT, 0.0f);
+    applyTransforms();
 
     body.Draw();
 

@@ -9,6 +9,7 @@ public:
     void init() override;
     void update(float dt) override;
     void draw() const override;
+    void drawShadow() const;    // on the seabed
     void getColliders(std::vector<Collider>& out) const override;
 
     void startCountdown();
