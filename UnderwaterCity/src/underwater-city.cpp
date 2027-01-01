@@ -8,9 +8,13 @@
 #include "../include/SeaFloor.h"
 #include "../include/House.h"
 #include "../include/GLTexture.h"
-#include <../include/texture.h>
 #include "../include/Fish.h"
+#include "../include/SpongeBobHouse.h"
+#include "../include/StoneHouse.h"
+#include "../include/RockHouse.h"
+#include <../include/texture.h>
 #include "../include/EntertainmentArea.h"
+
 #include <windowsx.h>
 #include "../include/Bubbles.h"
 #include "../include/Environment.h"
@@ -30,7 +34,9 @@ bool  fullscreen = FALSE;  // Fullscreen Flag Set To Fullscreen Mode By Default
 
 //Camera
 Camera camera;
-DWORD lastTime = 0;
+DWORD  lastTime = 0;
+
+
 //scene
 Scene scene;
 
@@ -79,7 +85,12 @@ int InitGL(GLvoid)
 }
 
 
-int DrawGLScene(GLvoid)
+//
+//
+//
+//
+//
+int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glLoadIdentity();
@@ -93,6 +104,25 @@ int DrawGLScene(GLvoid)
 
     return TRUE;
 }
+//
+//
+//
+//
+//
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 GLvoid KillGLWindow(GLvoid)                // Properly Kill The Window
 {
     if (fullscreen)                    // Are We In Fullscreen Mode?
@@ -307,7 +337,7 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
 {
     switch (uMsg)                  // Check For Windows Messages
     {
-    case WM_ACTIVATE:              // Watch For Window Activate Message
+    case WM_ACTIVATE:
     {
         if (!HIWORD(wParam))
         {
@@ -319,9 +349,9 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
             active = FALSE;
             mouseInitialized = false;
         }
-
-        return 0;                // Return To The Message Loop
+        return 0;
     }
+
 
     case WM_SYSCOMMAND:              // Intercept System Commands
     {
@@ -386,6 +416,7 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
 
         return 0;
     }
+
     }
 
     // Pass All Unhandled Messages To DefWindowProc
@@ -411,6 +442,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     {
         return 0;                  // Quit If Window Was Not Created
     }
+
     Bubbles* bubbles = new Bubbles();
 
     bubbles->addSource(-20.0f, 0.0f, -30.0f);
@@ -420,7 +452,15 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(bubbles);
     scene.add(new SeaFloor());
     scene.add(new Fish());
+    SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
+    house->setPlayerNear(true);
+    scene.add(house);
+    scene.add(new StoneHouse(25.0f, 6.0f));
+
+	RockHouse* rockHouse = new RockHouse(6.0f, 7.0f);
+    scene.add(rockHouse);
     scene.add(new EntertainmentArea());
+
     // Initialize all scene objects
     scene.init();
     lastTime = GetTickCount();
@@ -450,16 +490,33 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
                 else                // Not Time To Quit, Update Screen
                 {
                     DWORD currentTime = GetTickCount();
-
                     float dt = (currentTime - lastTime) / 1000.0f;
-
                     lastTime = currentTime;
 
+                    if (dt > 0.1f) dt = 0.1f;
+                    float ox, oy, oz, x, y, z;
+                    camera.getPosition(ox, oy, oz);
                     camera.update(keys, dt);
+                    camera.getPosition(x, y, z);
+                    scene.resolve(ox, oy, oz, x, y, z);
+                  
+                    float g;
+                    if (scene.ground(x,y,z,g)) y = g;
+                    
+                    
+                    camera.setPosition(x, y, z);
+                   if (keys['F']) { keys['F'] = false; scene.interact(x, y, z); }
+
+                   if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(); }
+                   if (keys['X']) { keys['X'] = false; rockHouse->tvChannel(x, z); }
+
                     scene.update(dt);
 
-                    DrawGLScene();
 
+
+
+
+                    DrawGLScene();
                     SwapBuffers(hDC);
                 }
             }

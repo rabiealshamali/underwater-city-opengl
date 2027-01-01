@@ -1,6 +1,6 @@
-
 #include <windows.h>
 #include <GL/gl.h>
+#include <cmath>
 
 #include "../include/SeaFloor.h"
 #include "../include/texture.h"
@@ -12,43 +12,41 @@ SeaFloor::SeaFloor()
 
 void SeaFloor::init()
 {
-    textureID = LoadTexture("textures/sand.bmp",255);
+    textureID = LoadTexture("textures/sand.bmp", 255);
 }
 
 void SeaFloor::draw() const
 {
+    const float cx = 6.0f, cz = 7.0f, R = 6.0f;   // hole of the rock house
+    const int SEGMENTS = 72, RINGS = 50;          // small tiles for the fog
+
     glEnable(GL_TEXTURE_2D);
-
     if (textureID != 0 && textureID != (unsigned int)-1)
-    {
         glBindTexture(GL_TEXTURE_2D, textureID);
-    }
-
     glColor3f(1.0f, 1.0f, 1.0f);
-
-    // Same floor and texture mapping, split into small tiles so the
-    // per-vertex fog of the fixed pipeline looks correct.
-    const int TILES = 50;
-    const float SIZE = 200.0f / TILES;
-
     glNormal3f(0.0f, 1.0f, 0.0f);
-    glBegin(GL_QUADS);
-    for (int i = 0; i < TILES; ++i)
-    {
-        for (int j = 0; j < TILES; ++j)
-        {
-            float x0 = -100.0f + i * SIZE, x1 = x0 + SIZE;
-            float z0 = 100.0f - j * SIZE, z1 = z0 - SIZE;
-            float u0 = 5.0f * i / TILES, u1 = 5.0f * (i + 1) / TILES;
-            float v0 = 5.0f * j / TILES, v1 = 5.0f * (j + 1) / TILES;
 
-            glTexCoord2f(u0, v0); glVertex3f(x0, 0.0f, z0);
-            glTexCoord2f(u1, v0); glVertex3f(x1, 0.0f, z0);
-            glTexCoord2f(u1, v1); glVertex3f(x1, 0.0f, z1);
-            glTexCoord2f(u0, v1); glVertex3f(x0, 0.0f, z1);
+    for (int i = 0; i < SEGMENTS; i++)
+    {
+        glBegin(GL_QUAD_STRIP);
+        for (int k = 0; k <= RINGS; k++)
+        {
+            for (int side = 0; side < 2; side++)
+            {
+                float a = (i + side) * 6.2831853f / SEGMENTS;
+                float s = sinf(a), c = cosf(a);
+                float tx = s > 0 ? (100 - cx) / s : (-100 - cx) / s;
+                float tz = c > 0 ? (100 - cz) / c : (-100 - cz) / c;
+                float far_ = fminf(fabsf(tx), fabsf(tz));
+                float t = R + (far_ - R) * k / RINGS;
+                float x = cx + t * s, z = cz + t * c;
+
+                glTexCoord2f((x + 100) / 40, (100 - z) / 40);
+                glVertex3f(x, 0.0f, z);
+            }
         }
+        glEnd();
     }
-    glEnd();
 
     glDisable(GL_TEXTURE_2D);
 }

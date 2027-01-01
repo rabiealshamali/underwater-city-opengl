@@ -12,4 +12,15 @@ public:
     virtual void update(float dt) {}
 
     virtual ~SceneObject() {}
+
+    //hadi ÇĞÇ ÈÏßä ÇŞÊÑÍ ÇÓãÇÚíá ßá ãíä íÍÇæá íÔÊÛá Úáì ÌÒÁ ãÍÏÏ ãÔÇä íÊÚÑİ ãíä ÇÔÊÛá åÇÏ ÇáÔí 
+
+    virtual bool isBlocked(float x, float y, float z) const { return false; }
+    
+    virtual float distanceToDoor(float x, float z) const { return 100000.0f; }
+
+    virtual void interact(float x, float y, float z) {}
+    
+    virtual bool ground(float x, float y, float z, float& outY) const { return false; }
+
 };

@@ -15,6 +15,15 @@ public:
 
     void draw() const;
 
+    // hadi
+    void resolve(float ox, float oy, float oz, float& x, float& y, float& z) const;
+
+    void interact(float x, float y, float z);
+
+    bool isBlocked(float x, float y, float z) const;
+
+    bool ground(float x, float y, float z, float& outY) const;
+    //
 private:
     std::vector<SceneObject*> objects;
 };
