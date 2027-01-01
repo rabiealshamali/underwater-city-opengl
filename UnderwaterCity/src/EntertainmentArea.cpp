@@ -12,8 +12,8 @@ namespace
 
     // Move the whole area here if it collides with a teammate's part.
     // Both halves stay at least 6 units away from the roads (the X and Z axes).
-    const float AREA_OFFSET_X = 0.0f;
-    const float AREA_OFFSET_Z = 0.0f;
+    const float AREA_OFFSET_X = -17.0f;
+    const float AREA_OFFSET_Z = -8.0f;
 
     const float MERRY_X = -24.0f, MERRY_Z = -26.0f;
     const float SWING_PIVOT_HEIGHT = 4.6f;

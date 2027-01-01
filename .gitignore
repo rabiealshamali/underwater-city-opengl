@@ -1,22 +1,14 @@
-# Ignore everything inside UnderwaterCity/
-UnderwaterCity/*
-for cloud/*
-for cloud
+# Ignore everything in the root
+/*
+!/.gitignore
 
-"for cloud/"
-"for cloud.zip"
+# Open UnderwaterCity, but ignore what's inside it
+!/UnderwaterCity/
+/UnderwaterCity/*
 
-for\ cloud/
-for\ cloud.zip
-
-# ...but keep these folders (and their contents)
-!UnderwaterCity/models/
-!UnderwaterCity/src/
-!UnderwaterCity/textures/
-!UnderwaterCity/include/
-
-# Re-include contents of the kept folders
-!UnderwaterCity/models/**
-!UnderwaterCity/src/**
-!UnderwaterCity/textures/**
-!UnderwaterCity/include/**
+# Keep only these folders and their contents
+!/UnderwaterCity/include/
+!/UnderwaterCity/src/
+!/UnderwaterCity/models/
+!/UnderwaterCity/textures/
+!/UnderwaterCity/sounds/
