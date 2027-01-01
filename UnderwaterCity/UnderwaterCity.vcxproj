@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="include\Scene.cpp" />
+    <ClCompile Include="src\Bubbles.cpp" />
     <ClCompile Include="src\camera.cpp" />
     <ClCompile Include="src\EntertainmentArea.cpp" />
     <ClCompile Include="src\Environment.cpp" />
@@ -35,6 +36,7 @@
     <ClCompile Include="src\underwater-city.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\Bubbles.h" />
     <ClInclude Include="include\camera.h" />
     <ClInclude Include="include\EntertainmentArea.h" />
     <ClInclude Include="include\Environment.h" />
