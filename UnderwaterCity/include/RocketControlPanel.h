@@ -17,11 +17,12 @@ public:
     void setFlying();
     bool isCountdownFinished() const { return countdown == 0; }
     bool hitTestLaunchButton(int mouseX, int mouseY) const;
-    // Position and facing. At rotationY = 0 the screens face +Z (the starting camera side).
-    float x = 7.6f;
+
+    // Beside the platform on its +X side. Facing -X toward the rocket.
+    float x = 47.8f;
     float y = 0.0f;
-    float z = 0.0f;
-    float rotationY = 0.0f;
+    float z = -32.4f;
+    float rotationY = -90.0f;
 
 private:
     int countdown = 10;

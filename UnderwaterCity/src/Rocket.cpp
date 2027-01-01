@@ -6,6 +6,7 @@
 #include "../include/Rocket.h"
 
 static const float PI = 3.14159265f;
+static const float ROCKET_SCALE = 1.50f;
 
 // Launch settings
 static const float IGNITION_TIME  = 1.5f;   // flame only, no movement (s)
@@ -18,7 +19,7 @@ static const float FLAME_FREQUENCY = 8.0f;  // Hz
 static const float FLAME_LENGTH   = 3.0f;
 static const float MAX_HEIGHT     = 80.0f;  // hidden above this
 static const float TILT_STRENGTH  = 1.0f;   // 1 = nose follows the path exactly
-static const float PIVOT_HEIGHT   = 3.5f;   // rocket turns around its middle
+static const float PIVOT_HEIGHT   = 5.25f;   // rocket turns around its middle
 
 // Model_3DS::Load() crashes if the file is missing, so check first
 static void LoadModel(Model_3DS& model, const char* filename)
@@ -191,6 +192,7 @@ void Rocket::draw() const
 
     glPushMatrix();
     glTranslatef(x + sway, y + height, z);
+    glScalef(ROCKET_SCALE, ROCKET_SCALE, ROCKET_SCALE);
 
     // Rotate around the middle of the rocket, not around its bottom.
     // A negative angle around Z leans the nose toward +X.
@@ -238,13 +240,13 @@ void Rocket::getColliders(std::vector<Collider>& out) const
 
     // Body and nose: side profile (radius, height)
     const Point2 body[] = {
-        { 0.0f, 0.0f },   { 0.92f, 0.0f },  { 0.92f, 5.75f }, { 0.86f, 6.25f },
-        { 0.64f, 6.75f }, { 0.37f, 7.00f }, { 0.08f, 7.16f }, { 0.0f, 7.16f } };
+        { 0.0f, 0.0f },   { 1.38f, 0.0f },  { 1.38f, 8.625f }, { 1.29f, 9.375f },
+        { 0.96f, 10.125f }, { 0.555f, 10.50f }, { 0.12f, 10.74f }, { 0.0f, 10.74f } };
 
     // One fin: (distance from the axis, height)
     const Point2 fin[] = {
-        { 0.85f, 0.0f },  { 1.61f, 0.0f },  { 1.55f, 0.55f },
-        { 0.90f, 1.85f }, { 0.85f, 1.85f } };
+        { 1.275f, 0.0f },  { 2.415f, 0.0f },  { 2.325f, 0.825f },
+        { 1.35f, 2.775f }, { 1.275f, 2.775f } };
 
     size_t first = out.size();
 

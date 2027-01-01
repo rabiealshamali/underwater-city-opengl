@@ -5,6 +5,7 @@
 #include "../include/RocketPlatform.h"
 
 static const float PI = 3.14159265f;
+static const float PLATFORM_SCALE = 1.60f;
 
 // Sets both the current color and the material, so the color is correct
 // with lighting on or off, and with GL_COLOR_MATERIAL on or off.
@@ -198,6 +199,7 @@ void RocketPlatform::draw() const
 
     glPushMatrix();
     glTranslatef(x, y, z);
+    glScalef(PLATFORM_SCALE, PLATFORM_SCALE, PLATFORM_SCALE);
 
     DrawBase();
     DrawColumns();
@@ -217,25 +219,25 @@ void RocketPlatform::getColliders(std::vector<Collider>& out) const
 
     // Rim, deck, pad, ring and center as one stepped profile (radius, height)
     const Point2 base[] = {
-        { 0.0f, 0.0f },  { 5.25f, 0.0f }, { 5.25f, 0.15f }, { 5.0f, 0.15f },
-        { 5.0f, 0.55f }, { 1.4f, 0.55f }, { 1.4f, 0.65f },  { 1.0f, 0.65f },
-        { 1.0f, 0.66f }, { 0.8f, 0.66f }, { 0.8f, 0.67f },  { 0.0f, 0.67f } };
+        { 0.0f, 0.0f },  { 8.40f, 0.0f }, { 8.40f, 0.24f }, { 8.0f, 0.24f },
+        { 8.0f, 0.88f }, { 2.24f, 0.88f }, { 2.24f, 1.04f },  { 1.60f, 1.04f },
+        { 1.60f, 1.056f }, { 1.28f, 1.056f }, { 1.28f, 1.072f },  { 0.0f, 1.072f } };
 
     out.push_back(MakeLathe(origin, base, 12));
 
     // Column with footing, two collars and cap
     const Point2 column[] = {
-        { 0.0f, 0.55f },  { 0.45f, 0.55f }, { 0.45f, 0.75f }, { 0.25f, 0.75f },
-        { 0.25f, 1.87f }, { 0.32f, 1.87f }, { 0.32f, 2.13f }, { 0.25f, 2.13f },
-        { 0.25f, 3.87f }, { 0.32f, 3.87f }, { 0.32f, 4.13f }, { 0.25f, 4.13f },
-        { 0.25f, 4.35f }, { 0.35f, 4.35f }, { 0.35f, 4.50f }, { 0.0f, 4.50f } };
+        { 0.0f, 0.88f },  { 0.72f, 0.88f }, { 0.72f, 1.20f }, { 0.40f, 1.20f },
+        { 0.40f, 2.992f }, { 0.512f, 2.992f }, { 0.512f, 3.408f }, { 0.40f, 3.408f },
+        { 0.40f, 6.192f }, { 0.512f, 6.192f }, { 0.512f, 6.608f }, { 0.40f, 6.608f },
+        { 0.40f, 6.96f }, { 0.56f, 6.96f }, { 0.56f, 7.20f }, { 0.0f, 7.20f } };
 
     for (int i = 0; i < 4; i++)
     {
-        float x1 = COLUMN_DISTANCE * cosf(ColumnAngle(i));
-        float z1 = COLUMN_DISTANCE * sinf(ColumnAngle(i));
-        float x2 = COLUMN_DISTANCE * cosf(ColumnAngle(i + 1));
-        float z2 = COLUMN_DISTANCE * sinf(ColumnAngle(i + 1));
+        float x1 = PLATFORM_SCALE * COLUMN_DISTANCE * cosf(ColumnAngle(i));
+        float z1 = PLATFORM_SCALE * COLUMN_DISTANCE * sinf(ColumnAngle(i));
+        float x2 = PLATFORM_SCALE * COLUMN_DISTANCE * cosf(ColumnAngle(i + 1));
+        float z2 = PLATFORM_SCALE * COLUMN_DISTANCE * sinf(ColumnAngle(i + 1));
 
         Vec3 foot = { x + x1, y, z + z1 };
         out.push_back(MakeLathe(foot, column, 16));
@@ -248,9 +250,9 @@ void RocketPlatform::getColliders(std::vector<Collider>& out) const
 
         for (int level = 0; level < 2; level++)
         {
-            Vec3 mid = { x + (x1 + x2) / 2.0f, y + (level == 0 ? 2.0f : 4.0f),
+            Vec3 mid = { x + (x1 + x2) / 2.0f, y + PLATFORM_SCALE * (level == 0 ? 2.0f : 4.0f),
                          z + (z1 + z2) / 2.0f };
-            out.push_back(MakeBox(mid, yaw, length, 0.18f, 0.18f));
+            out.push_back(MakeBox(mid, yaw, length, 0.288f, 0.288f));
         }
     }
 }

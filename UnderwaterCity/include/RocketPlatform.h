@@ -9,7 +9,8 @@ public:
     void draw() const override;
     void getColliders(std::vector<Collider>& out) const override;
 
-    float x = 0.0f;
+    // Centered at the end of the rocket branch of Roads.cpp.
+    float x = 37.0f;
     float y = 0.0f;
-    float z = 0.0f;
+    float z = -32.4f;
 };

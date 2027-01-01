@@ -16,10 +16,10 @@ public:
     void reset();     // puts the rocket back on the pad
     LaunchPhase phase() const;
 
-    // Centre of the rocket's bottom. 0.67 is the top of the launch pad.
-    float x = 0.0f;
+    // Same X/Z as the platform; bottom rests on the launch pad.
+    float x = 37.0f;
     float y = 0.67f;
-    float z = 0.0f;
+    float z = -32.4f;
 
 private:
     // Model_3DS::Draw() is not const, so the models are mutable

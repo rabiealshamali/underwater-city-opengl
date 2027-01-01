@@ -6,6 +6,7 @@
 #include <GL/glu.h>
 // Local coordinates of the whole station:
 // +X = operator's right, +Y = up, +Z = toward the operator (front).
+static const float CONTROL_PANEL_SCALE = 1.40f;
 
 bool RocketControlPanel::hitTestLaunchButton(
     int mouseX,
@@ -24,6 +25,7 @@ bool RocketControlPanel::hitTestLaunchButton(
 
     glTranslatef(x, y, z);
     glRotatef(rotationY, 0.0f, 1.0f, 0.0f);
+    glScalef(CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE);
 
     // Same transformation used by DrawDeckControls
     glTranslatef(0.0f, 1.08f, 0.35f);
@@ -731,6 +733,7 @@ void RocketControlPanel::draw() const
     glPushMatrix();
     glTranslatef(x, y, z);
     glRotatef(rotationY, 0.0f, 1.0f, 0.0f);
+    glScalef(CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE, CONTROL_PANEL_SCALE);
 
     DrawDesk();
     DrawControlPanelBody();
@@ -758,8 +761,11 @@ void RocketControlPanel::getColliders(std::vector<Collider>& out) const
     // A box given in the station's local coordinates
     auto box = [&](float lx, float ly, float lz, float w, float h, float d)
     {
+        lx *= CONTROL_PANEL_SCALE;
+        ly *= CONTROL_PANEL_SCALE;
+        lz *= CONTROL_PANEL_SCALE;
         Vec3 center = { x + c * lx + s * lz, y + ly, z - s * lx + c * lz };
-        out.push_back(MakeBox(center, rotationY, w, h, d));
+        out.push_back(MakeBox(center, rotationY, w * CONTROL_PANEL_SCALE, h * CONTROL_PANEL_SCALE, d * CONTROL_PANEL_SCALE));
     };
 
     box(0.0f, 0.78f, 0.0f, 4.0f, 0.16f, 1.8f);          // tabletop
@@ -775,8 +781,8 @@ void RocketControlPanel::getColliders(std::vector<Collider>& out) const
 
     // Sloped control deck: side view (local z, height) extruded along local x
     const Point2 wedge[] = {
-        { 0.0f, 0.86f }, { 0.70f, 0.86f }, { 0.70f, 0.96f }, { 0.0f, 1.20f } };
+        { 0.0f, 1.204f }, { 0.98f, 1.204f }, { 0.98f, 1.344f }, { 0.0f, 1.68f } };
 
     Vec3 origin = { x, y, z };
-    out.push_back(MakePrism(origin, rotationY - 90.0f, wedge, 4, 1.4f));
+    out.push_back(MakePrism(origin, rotationY - 90.0f, wedge, 4, 1.96f));
 }

@@ -100,6 +100,7 @@ float Camera::getForwardX() const
 float Camera::getForwardZ() const
 {
     return -cosf(yaw);
+}
 
 Vec3 Camera::position() const
 {
