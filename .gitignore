@@ -20,3 +20,21 @@ for\ cloud.zip
 !UnderwaterCity/src/**
 !UnderwaterCity/textures/**
 !UnderwaterCity/include/**
+# Ignore everything in the root
+/*
+/UnderwaterCity.vcxproj
+/UnderwaterCity.vcxproj.filters
+# Keep gitignore itself
+!/.gitignore
+
+# Allow these folders
+!/include/
+!/src/
+!/models/
+!/textures/
+
+# Track everything inside them
+!/include/**
+!/src/**
+!/models/**
+!/textures/**

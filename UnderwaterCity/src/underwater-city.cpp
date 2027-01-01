@@ -14,7 +14,7 @@
 #include "../include/RockHouse.h"
 #include <../include/texture.h>
 #include "../include/EntertainmentArea.h"
-
+#include "../include/Roads.h"
 #include <windowsx.h>
 #include "../include/Bubbles.h"
 #include "../include/Environment.h"
@@ -47,6 +47,7 @@ Scene scene;
 CollisionWorld collisionWorld;
 RocketControlPanel* controlPanel = NULL;   // owned by scene
 Rocket* rocket = NULL;                     // owned by scene
+Roads* roads = NULL;                       // owned by scene
 
 bool mouseInitialized = false;
 bool ignoreMouseMove = false;
@@ -474,7 +475,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
     scene.add(bubbles);
     scene.add(new SeaFloor());
-    scene.add(new Fish());
+    //scene.add(new Fish());
     SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
     house->setPlayerNear(true);
     scene.add(house);
@@ -489,6 +490,8 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     controlPanel = new RocketControlPanel();
     scene.add(controlPanel);
     rocket = new Rocket();
+    roads = new Roads();
+    scene.add(roads);
     scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
     scene.init();

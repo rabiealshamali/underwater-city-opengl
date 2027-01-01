@@ -71,9 +71,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\camera.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\SceneObject.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -83,16 +80,10 @@
     <ClInclude Include="include\SeaFloor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\texture.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\Model_3DS.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\gltexture.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Fish.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\SpongeBobHouse.h">
@@ -153,9 +144,6 @@
     <ClInclude Include="include\GLAUX.H">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\gltexture.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\GLU.H">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -169,18 +157,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\math3d.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Model_3DS.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Scene.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\SceneObject.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\SeaFloor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\texture.h">
