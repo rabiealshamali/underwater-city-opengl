@@ -5,6 +5,8 @@
 #include "texture.h"
 #include "math3d.h"
 #include <GL/glu.h>
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
 // Local coordinates of the whole station:
 // +X = operator's right, +Y = up, +Z = toward the operator (front).
 static const float CONTROL_PANEL_SCALE = 1.40f;
@@ -695,6 +697,9 @@ void RocketControlPanel::update(float dt)
     {
         timer -= 1.0f;
         countdown--;
+
+        if (countdown > 0)
+            PlaySoundA("sounds/beep.wav", NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
     }
 
     if (countdown == 0)
@@ -717,7 +722,7 @@ void RocketControlPanel::startCountdown()
     // Ignore repeated presses; after reaching 0, reset() is needed first
     if (countingDown || countdown == 0)
         return;
-
+    PlaySoundA("sounds/beep.wav", NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
     countdown = 10;
     timer = 0.0f;
 

@@ -5,7 +5,8 @@
 
 #include "../include/Rocket.h"
 #include "../include/math3d.h"
-
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
 static const float PI = 3.14159265f;
 
 // Same as sunDirection in Environment.cpp (w = 0: directional)
@@ -53,6 +54,7 @@ void Rocket::init()
 
 void Rocket::reset()
 {
+    PlaySoundA(NULL, NULL, 0);
     launched = false;
     time = 0.0f;
     height = 0.0f;
@@ -67,6 +69,8 @@ void Rocket::launch()
 
     reset();
     launched = true;
+
+    PlaySoundA("sounds/launch.wav", NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
 }
 
 LaunchPhase Rocket::phase() const

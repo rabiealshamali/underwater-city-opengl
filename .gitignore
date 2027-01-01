@@ -1,40 +1,14 @@
-# Ignore everything inside UnderwaterCity/
-UnderwaterCity/*
-for cloud/*
-for cloud
-
-"for cloud/"
-"for cloud.zip"
-
-for\ cloud/
-for\ cloud.zip
-
-# ...but keep these folders (and their contents)
-!UnderwaterCity/models/
-!UnderwaterCity/src/
-!UnderwaterCity/textures/
-!UnderwaterCity/include/
-
-# Re-include contents of the kept folders
-!UnderwaterCity/models/**
-!UnderwaterCity/src/**
-!UnderwaterCity/textures/**
-!UnderwaterCity/include/**
 # Ignore everything in the root
 /*
-/UnderwaterCity.vcxproj
-/UnderwaterCity.vcxproj.filters
-# Keep gitignore itself
 !/.gitignore
 
-# Allow these folders
-!/include/
-!/src/
-!/models/
-!/textures/
+# Open UnderwaterCity, but ignore what's inside it
+!/UnderwaterCity/
+/UnderwaterCity/*
 
-# Track everything inside them
-!/include/**
-!/src/**
-!/models/**
-!/textures/**
+# Keep only these folders and their contents
+!/UnderwaterCity/include/
+!/UnderwaterCity/src/
+!/UnderwaterCity/models/
+!/UnderwaterCity/textures/
+!/UnderwaterCity/sounds/
