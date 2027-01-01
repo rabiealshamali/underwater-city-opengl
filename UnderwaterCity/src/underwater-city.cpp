@@ -23,6 +23,7 @@
 #include "../include/Fish.h"
 #include "../include/RocketPlatform.h"
 #include "../include/RocketControlPanel.h"
+#include "../include/Rocket.h"
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
 
@@ -43,6 +44,9 @@ DWORD  lastTime = 0;
 
 //scene
 Scene scene;
+CollisionWorld collisionWorld;
+RocketControlPanel* controlPanel = NULL;   // owned by scene
+Rocket* rocket = NULL;                     // owned by scene
 
 bool mouseInitialized = false;
 bool ignoreMouseMove = false;
@@ -391,6 +395,21 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
         ReSizeGLScene(LOWORD(lParam), HIWORD(lParam));  // LoWord=Width, HiWord=Height
         return 0;                // Jump Back
     }
+    case WM_LBUTTONDOWN:
+    {
+        int mouseX = GET_X_LPARAM(lParam);
+        int mouseY = GET_Y_LPARAM(lParam);
+
+        if (controlPanel != NULL)
+        {
+            if (controlPanel->hitTestLaunchButton(mouseX, mouseY))
+            {
+                controlPanel->startCountdown();
+            }
+        }
+
+        return 0;
+    }
     case WM_MOUSEMOVE:
     {
         int mouseX = GET_X_LPARAM(lParam);
@@ -467,7 +486,10 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
     //scene.add(new Fish());
     scene.add(new RocketPlatform());
-    scene.add(new RocketControlPanel());
+    controlPanel = new RocketControlPanel();
+    scene.add(controlPanel);
+    rocket = new Rocket();
+    scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
     scene.init();
 
@@ -523,6 +545,41 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
 
 
+                    // Avoid a jump after the window was inactive
+                    if (dt > 0.1f) dt = 0.1f;
+
+                    Vec3 before = camera.position();
+                    camera.update(keys, dt);
+                    Vec3 wanted = camera.position();
+
+                    // L = launch key, R = reset
+                    if (keys['L'])
+                    {
+                        keys['L'] = FALSE;
+                        controlPanel->startCountdown();
+                    }
+
+                    if (keys['R'])
+                    {
+                        keys['R'] = FALSE;
+                        controlPanel->reset();
+                        rocket->reset();
+                    }
+
+                    scene.update(dt);
+
+                    // After update(), so the rocket collider matches what is drawn
+                    std::vector<Collider> colliders;
+                    scene.getColliders(colliders);
+                    camera.setPosition(
+                        collisionWorld.resolve(before, wanted, colliders));
+
+                    // The panel's countdown is the only launch timer
+                    if (controlPanel->isCountdownFinished())
+                        rocket->launch();
+
+                    // Screen 2 follows the rocket
+                    controlPanel->setRocketPhase(rocket->phase());
 
                     DrawGLScene();
                     SwapBuffers(hDC);

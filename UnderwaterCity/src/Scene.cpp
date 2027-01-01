@@ -66,3 +66,7 @@ bool Scene::ground(float x, float y, float z, float& outY) const
 }
 
 //
+void Scene::getColliders(std::vector<Collider>& out) const
+{
+    for (SceneObject* o : objects) o->getColliders(out);
+}

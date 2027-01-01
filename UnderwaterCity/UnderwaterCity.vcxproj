@@ -24,6 +24,7 @@
     <ClCompile Include="src\camera.cpp" />
     <ClCompile Include="src\EntertainmentArea.cpp" />
     <ClCompile Include="src\Environment.cpp" />
+    <ClCompile Include="src\Collision.cpp" />
     <ClCompile Include="src\Fish.cpp" />
     <ClCompile Include="src\GLTexture.cpp" />
     <ClCompile Include="src\RockHouse.cpp" />
@@ -66,6 +67,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Camera.h" />
+    <ClInclude Include="include\Collision.h" />
     <ClInclude Include="include\Fish.h" />
     <ClInclude Include="include\GL.H" />
     <ClInclude Include="include\GLAUX.H" />

@@ -1,6 +1,6 @@
 #pragma once
 
-#pragma once
+#include "Collision.h"
 
 class Camera
 {
@@ -17,6 +17,8 @@ public:
 
     void getPosition(float& px, float& py, float& pz) const { px = x; py = y; pz = z; }
     void setPosition(float px, float py, float pz) { x = px; y = py; z = pz; }
+    Vec3 position() const;
+    void setPosition(const Vec3& p);
 
 private:
     float x, y, z;

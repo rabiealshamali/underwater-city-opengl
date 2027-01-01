@@ -100,4 +100,16 @@ float Camera::getForwardX() const
 float Camera::getForwardZ() const
 {
     return -cosf(yaw);
+
+Vec3 Camera::position() const
+{
+    Vec3 p = { x, y, z };
+    return p;
+}
+
+void Camera::setPosition(const Vec3& p)
+{
+    x = p.x;
+    y = p.y;
+    z = p.z;
 }

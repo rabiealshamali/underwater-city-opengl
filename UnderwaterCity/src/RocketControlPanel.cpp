@@ -1,13 +1,89 @@
 #include <windows.h>
+#include <cmath>
 #include <gl.h>
 #include "RocketControlPanel.h"
 #include "texture.h"
-
+#include <GL/glu.h>
 // Local coordinates of the whole station:
 // +X = operator's right, +Y = up, +Z = toward the operator (front).
 
-// Set to true if screen2.bmp appears upside down with your loader
-static const bool SCREEN2_FLIP_V = false;
+bool RocketControlPanel::hitTestLaunchButton(
+    int mouseX,
+    int mouseY) const
+{
+    GLdouble modelview[16];
+    GLdouble projection[16];
+    GLint viewport[4];
+
+    glGetDoublev(GL_MODELVIEW_MATRIX, modelview);
+    glGetDoublev(GL_PROJECTION_MATRIX, projection);
+    glGetIntegerv(GL_VIEWPORT, viewport);
+
+    // Transform to the control panel
+    glPushMatrix();
+
+    glTranslatef(x, y, z);
+    glRotatef(rotationY, 0.0f, 1.0f, 0.0f);
+
+    // Same transformation used by DrawDeckControls
+    glTranslatef(0.0f, 1.08f, 0.35f);
+    glRotatef(18.92f, 1.0f, 0.0f, 0.0f);
+
+    glGetDoublev(GL_MODELVIEW_MATRIX, modelview);
+
+    glPopMatrix();
+
+    // Four corners of the launch button's top surface
+    const float corners[4][3] =
+    {
+        { 0.88f, 0.08f, -0.12f },
+        { 1.12f, 0.08f, -0.12f },
+        { 1.12f, 0.08f,  0.12f },
+        { 0.88f, 0.08f,  0.12f }
+    };
+
+    GLdouble screenX[4];
+    GLdouble screenY[4];
+
+    for (int i = 0; i < 4; i++)
+    {
+        GLdouble screenZ;
+
+        if (gluProject(
+            corners[i][0],
+            corners[i][1],
+            corners[i][2],
+            modelview,
+            projection,
+            viewport,
+            &screenX[i],
+            &screenY[i],
+            &screenZ) != GL_TRUE)
+        {
+            return false;
+        }
+    }
+
+    // Windows mouse coordinates start at the top-left.
+    double clickX = mouseX;
+    double clickY = viewport[1] + viewport[3] - 1 - mouseY;
+
+    // Point-in-polygon test
+    bool inside = false;
+
+    for (int i = 0, j = 3; i < 4; j = i++)
+    {
+        if ((screenY[i] > clickY) != (screenY[j] > clickY) &&
+            clickX < (screenX[j] - screenX[i]) *
+            (clickY - screenY[i]) /
+            (screenY[j] - screenY[i]) + screenX[i])
+        {
+            inside = !inside;
+        }
+    }
+
+    return inside;
+}
 
 // ==================================================
 // COLORS AND BASIC SHAPES
@@ -500,36 +576,59 @@ static void DrawCountdownScreen(int countdown)
     glPopMatrix();
 }
 
-static void DrawStatusScreen(int texture)
+// Five lights: green = done, blinking yellow = current, gray = not yet
+static void DrawStageLights(int current, bool blinkOn)
+{
+    for (int i = 0; i < 5; i++)
+    {
+        float lx = -0.32f + i * 0.16f;
+
+        if (i < current)
+            glColor3f(0.1f, 0.9f, 0.3f);
+        else if (i == current && blinkOn)
+            glColor3f(1.0f, 0.85f, 0.1f);
+        else
+            glColor3f(0.22f, 0.24f, 0.28f);
+
+        DrawSegment(lx - 0.05f, -0.50f, 0.10f, 0.10f);
+    }
+}
+
+static void DrawStatusScreen(int texture, int current, bool blinkOn)
 {
     const float hw = 0.50f;
-    const float hh = 0.55f;
-    const float vBottom = SCREEN2_FLIP_V ? 1.0f : 0.0f;
-    const float vTop = SCREEN2_FLIP_V ? 0.0f : 1.0f;
+    const float bottom = -0.34f;    // the strip below is for the lights
+    const float top = 0.56f;
 
     glPushMatrix();
     glTranslatef(0.65f, 1.85f, 0.0f);
 
     DrawScreenFrame();
 
-    // Lighting off, so the dark material does not blacken the image
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
     glDisable(GL_LIGHTING);
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, texture);
     glColor3f(1.0f, 1.0f, 1.0f);
 
-    glBegin(GL_QUADS);
-    glNormal3f(0.0f, 0.0f, 1.0f);
-    glTexCoord2f(0.0f, vBottom); glVertex3f(-hw, -hh, 0.025f);
-    glTexCoord2f(1.0f, vBottom); glVertex3f(hw, -hh, 0.025f);
-    glTexCoord2f(1.0f, vTop);    glVertex3f(hw, hh, 0.025f);
-    glTexCoord2f(0.0f, vTop);    glVertex3f(-hw, hh, 0.025f);
-    glEnd();
+    // Status image (skipped if its file failed to load)
+    if (texture > 0)
+    {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, texture);
+
+        glBegin(GL_QUADS);
+        glTexCoord2f(0.0f, 0.0f); glVertex3f(-hw, bottom, 0.025f);
+        glTexCoord2f(1.0f, 0.0f); glVertex3f(hw, bottom, 0.025f);
+        glTexCoord2f(1.0f, 1.0f); glVertex3f(hw, top, 0.025f);
+        glTexCoord2f(0.0f, 1.0f); glVertex3f(-hw, top, 0.025f);
+        glEnd();
+    }
 
     glDisable(GL_TEXTURE_2D);
-    glPopAttrib();
 
+    glTranslatef(0.0f, 0.0f, 0.025f);
+    DrawStageLights(current, blinkOn);
+
+    glPopAttrib();
     glPopMatrix();
 }
 
@@ -545,11 +644,40 @@ void RocketControlPanel::init()
     countingDown = false;
     flying = false;
 
-    screen2 = LoadTexture((char*)"textures/screen2.bmp");
+    const char* files[5] =
+    {
+        "textures/status_ready.bmp",
+        "textures/status_countdown.bmp",
+        "textures/status_ignition.bmp",
+        "textures/status_launch.bmp",
+        "textures/status_flight.bmp"
+    };
+
+    for (int i = 0; i < 5; i++)
+        statusTextures[i] = LoadTexture(files[i]);
+}
+
+void RocketControlPanel::setRocketPhase(LaunchPhase phase)
+{
+    rocketPhase = phase;
+}
+
+// The rocket's phase wins; before ignition the countdown decides
+LaunchPhase RocketControlPanel::status() const
+{
+    if (rocketPhase != PHASE_READY)
+        return rocketPhase;
+
+    if (countingDown || countdown == 0)
+        return PHASE_COUNTDOWN;
+
+    return PHASE_READY;
 }
 
 void RocketControlPanel::update(float dt)
 {
+    blinkTime += dt;
+
     if (!countingDown)
         return;
 
@@ -567,8 +695,21 @@ void RocketControlPanel::update(float dt)
     }
 }
 
+void RocketControlPanel::reset()
+{
+    rocketPhase = PHASE_READY;
+    countdown = 10;
+    timer = 0.0f;
+    countingDown = false;
+    flying = false;
+}
+
 void RocketControlPanel::startCountdown()
 {
+    // Ignore repeated presses; after reaching 0, reset() is needed first
+    if (countingDown || countdown == 0)
+        return;
+
     countdown = 10;
     timer = 0.0f;
 
@@ -596,8 +737,46 @@ void RocketControlPanel::draw() const
     DrawControlDeck();
     DrawDeckControls();
     DrawCountdownScreen(countdown);
-    DrawStatusScreen(screen2);
+    int current = status();
+    bool blinkOn = ((int)(blinkTime * 4.0f) % 2) == 0;
+    DrawStatusScreen(statusTextures[current], current, blinkOn);
 
     glPopMatrix();
     glPopAttrib();
+}
+
+// ==================================================
+// COLLISION (same dimensions as the drawing code above)
+// ==================================================
+
+void RocketControlPanel::getColliders(std::vector<Collider>& out) const
+{
+    float a = rotationY * 3.14159265f / 180.0f;
+    float c = cosf(a);
+    float s = sinf(a);
+
+    // A box given in the station's local coordinates
+    auto box = [&](float lx, float ly, float lz, float w, float h, float d)
+    {
+        Vec3 center = { x + c * lx + s * lz, y + ly, z - s * lx + c * lz };
+        out.push_back(MakeBox(center, rotationY, w, h, d));
+    };
+
+    box(0.0f, 0.78f, 0.0f, 4.0f, 0.16f, 1.8f);          // tabletop
+
+    for (int i = -1; i <= 1; i += 2)                     // four legs
+        for (int k = -1; k <= 1; k += 2)
+            box(i * 1.75f, 0.39f, k * 0.72f, 0.18f, 0.78f, 0.18f);
+
+    box(0.0f, 1.68f, -0.35f, 2.8f, 1.64f, 0.70f);       // back cabinet
+    box(0.0f, 2.53f, -0.35f, 2.9f, 0.06f, 0.76f);       // top trim
+    box(-0.65f, 1.85f, 0.03f, 1.15f, 1.25f, 0.06f);     // countdown screen
+    box(0.65f, 1.85f, 0.03f, 1.15f, 1.25f, 0.06f);      // status screen
+
+    // Sloped control deck: side view (local z, height) extruded along local x
+    const Point2 wedge[] = {
+        { 0.0f, 0.86f }, { 0.70f, 0.86f }, { 0.70f, 0.96f }, { 0.0f, 1.20f } };
+
+    Vec3 origin = { x, y, z };
+    out.push_back(MakePrism(origin, rotationY - 90.0f, wedge, 4, 1.4f));
 }

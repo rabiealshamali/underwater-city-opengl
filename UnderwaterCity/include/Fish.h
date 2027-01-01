@@ -1,3 +1,5 @@
+#pragma once
+
 #include "SceneObject.h"
 #include "Model_3DS.h"
 

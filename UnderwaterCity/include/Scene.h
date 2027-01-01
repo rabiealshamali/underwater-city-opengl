@@ -24,6 +24,8 @@ public:
 
     bool ground(float x, float y, float z, float& outY) const;
     //
+    void getColliders(std::vector<Collider>& out) const;
+
 private:
     std::vector<SceneObject*> objects;
 };

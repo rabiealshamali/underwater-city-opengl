@@ -206,3 +206,51 @@ void RocketPlatform::draw() const
     glPopMatrix();
     glPopAttrib();
 }
+
+// ==================================================
+// COLLISION (same dimensions as the drawing code above)
+// ==================================================
+
+void RocketPlatform::getColliders(std::vector<Collider>& out) const
+{
+    Vec3 origin = { x, y, z };
+
+    // Rim, deck, pad, ring and center as one stepped profile (radius, height)
+    const Point2 base[] = {
+        { 0.0f, 0.0f },  { 5.25f, 0.0f }, { 5.25f, 0.15f }, { 5.0f, 0.15f },
+        { 5.0f, 0.55f }, { 1.4f, 0.55f }, { 1.4f, 0.65f },  { 1.0f, 0.65f },
+        { 1.0f, 0.66f }, { 0.8f, 0.66f }, { 0.8f, 0.67f },  { 0.0f, 0.67f } };
+
+    out.push_back(MakeLathe(origin, base, 12));
+
+    // Column with footing, two collars and cap
+    const Point2 column[] = {
+        { 0.0f, 0.55f },  { 0.45f, 0.55f }, { 0.45f, 0.75f }, { 0.25f, 0.75f },
+        { 0.25f, 1.87f }, { 0.32f, 1.87f }, { 0.32f, 2.13f }, { 0.25f, 2.13f },
+        { 0.25f, 3.87f }, { 0.32f, 3.87f }, { 0.32f, 4.13f }, { 0.25f, 4.13f },
+        { 0.25f, 4.35f }, { 0.35f, 4.35f }, { 0.35f, 4.50f }, { 0.0f, 4.50f } };
+
+    for (int i = 0; i < 4; i++)
+    {
+        float x1 = COLUMN_DISTANCE * cosf(ColumnAngle(i));
+        float z1 = COLUMN_DISTANCE * sinf(ColumnAngle(i));
+        float x2 = COLUMN_DISTANCE * cosf(ColumnAngle(i + 1));
+        float z2 = COLUMN_DISTANCE * sinf(ColumnAngle(i + 1));
+
+        Vec3 foot = { x + x1, y, z + z1 };
+        out.push_back(MakeLathe(foot, column, 16));
+
+        // The two beams from this column to the next one
+        float dx = x2 - x1;
+        float dz = z2 - z1;
+        float length = sqrtf(dx * dx + dz * dz);
+        float yaw = atan2f(-dz, dx) * 180.0f / PI;
+
+        for (int level = 0; level < 2; level++)
+        {
+            Vec3 mid = { x + (x1 + x2) / 2.0f, y + (level == 0 ? 2.0f : 4.0f),
+                         z + (z1 + z2) / 2.0f };
+            out.push_back(MakeBox(mid, yaw, length, 0.18f, 0.18f));
+        }
+    }
+}
