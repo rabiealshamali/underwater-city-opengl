@@ -6,7 +6,11 @@ class Camera
 {
 public:
     Camera();
- 
+     float getX() const;
+     float getZ() const;
+
+     float getForwardX() const;
+     float getForwardZ() const;
     void update(const bool* keys, float dt);
     void processMouseMove(float deltaX, float deltaY);
     void apply() const;
