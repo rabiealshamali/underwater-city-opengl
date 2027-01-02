@@ -2,7 +2,7 @@
 #include <GL/gl.h>
 #include <cmath>
 
-#include "../include/Bubbles.h"
+#include "Bubbles.h"
 
 Bubbles::Bubbles() : time(0.0f)
 {

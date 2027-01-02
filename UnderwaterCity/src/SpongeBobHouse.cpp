@@ -4,7 +4,7 @@
 
 #include <iostream>
 
-#include "../include/SpongeBobHouse.h"
+#include "SpongeBobHouse.h"
 #include <cmath>
 
 // ======================================

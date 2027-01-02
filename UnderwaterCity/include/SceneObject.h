@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Collision.h"
+
 class SceneObject
 {
 public:
@@ -10,6 +12,9 @@ public:
     virtual void drawTransparent() const {}
 
     virtual void update(float dt) {}
+
+    // Solid parts of the object, in world space
+    virtual void getColliders(std::vector<Collider>& out) const {}
 
     virtual ~SceneObject() {}
 

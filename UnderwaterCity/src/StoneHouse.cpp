@@ -1,7 +1,7 @@
 #include <windows.h>
-#include <GL/gl.h>
+#include <gl.h>
 #include <cmath>
-#include "../include/StoneHouse.h"
+#include "StoneHouse.h"
 
 static const float EYE = 1.4f;        // camera height above the floor
 static const float DEG = 57.29578f;

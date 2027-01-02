@@ -1,29 +1,35 @@
 #include <windows.h>    // Header File For Windows
-#include <../include/gl.h>      // Header File For The OpenGL32 Library
-#include <../include/glu.h>      // Header File For The GLu32 Library
-#include <../include/glaux.h>    // Header File For The Glaux Library
+#include <GL.H>      // Header File For The OpenGL32 Library
+#include <glu.h>      // Header File For The GLu32 Library
+#include <glaux.h>    // Header File For The Glaux Library
 #include <cmath>
-#include "../include/camera.h"
-#include "../include/Scene.h"
-#include "../include/SeaFloor.h"
-#include "../include/House.h"
-#include "../include/GLTexture.h"
-#include "../include/Fish.h"
-#include "../include/SpongeBobHouse.h"
-#include "../include/StoneHouse.h"
-#include "../include/RockHouse.h"
-#include <../include/texture.h>
-#include "../include/EntertainmentArea.h"
-
+#include "camera.h"
+#include "Scene.h"
+#include "SeaFloor.h"
+#include "House.h"
+#include "GLTexture.h"
+#include "Fish.h"
+#include "SpongeBobHouse.h"
+#include "StoneHouse.h"
+#include "RockHouse.h"
+#include "texture.h"
+#include "EntertainmentArea.h"
+#include "Roads.h"
 #include <windowsx.h>
-#include "../include/Bubbles.h"
-#include "../include/Environment.h"
-#include "../include/Harbor.h"
+#include "Bubbles.h"
+#include "Environment.h"
+#include "Harbor.h"
+#include <mmsystem.h>
 
 
+#include "texture.h"
+#include "Fish.h"
+#include "RocketPlatform.h"
+#include "RocketControlPanel.h"
+#include "Rocket.h"
+#include <Restaurant.h>
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
-
 
 HDC      hDC = NULL;    // Private GDI Device Context
 HGLRC    hRC = NULL;    // Permanent Rendering Cntext
@@ -41,6 +47,10 @@ DWORD  lastTime = 0;
 
 //scene
 Scene scene;
+CollisionWorld collisionWorld;
+RocketControlPanel* controlPanel = NULL;   // owned by scene
+Rocket* rocket = NULL;                     // owned by scene
+Roads* roads = NULL;                       // owned by scene
 
 bool mouseInitialized = false;
 bool ignoreMouseMove = false;
@@ -94,7 +104,7 @@ int InitGL(GLvoid)
 //
 int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
 {
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     glLoadIdentity();
 
     camera.apply();
@@ -103,8 +113,6 @@ int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
     Environment::updateLighting();
 
     scene.draw();
-    drawHarbor();
-    updateHarbor(0.005);
 
 
     return TRUE;
@@ -280,7 +288,7 @@ BOOL CreateGLWindowA(const char* title, int width, int height, int bits, bool fu
       0,                      // No Accumulation Buffer
       0, 0, 0, 0,                  // Accumulation Bits Ignored
       16,                      // 16Bit Z-Buffer (Depth Buffer)  
-      0,                      // No Stencil Buffer
+      8,                      // Stencil Buffer (used by the shadows)
       0,                      // No Auxiliary Buffer
       PFD_MAIN_PLANE,                // Main Drawing Layer
       0,                      // Reserved
@@ -392,6 +400,21 @@ LRESULT CALLBACK WndProc(HWND  hWnd,      // Handle For This Window
         ReSizeGLScene(LOWORD(lParam), HIWORD(lParam));  // LoWord=Width, HiWord=Height
         return 0;                // Jump Back
     }
+    case WM_LBUTTONDOWN:
+    {
+        int mouseX = GET_X_LPARAM(lParam);
+        int mouseY = GET_Y_LPARAM(lParam);
+
+        if (controlPanel != NULL)
+        {
+            if (controlPanel->hitTestLaunchButton(mouseX, mouseY))
+            {
+                controlPanel->startCountdown();
+            }
+        }
+
+        return 0;
+    }
     case WM_MOUSEMOVE:
     {
         int mouseX = GET_X_LPARAM(lParam);
@@ -454,9 +477,19 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     bubbles->addSource(15.0f, 0.0f, -10.0f);
     bubbles->addSource(30.0f, 0.0f, 20.0f);
 
-    scene.add(bubbles);
+    controlPanel = new RocketControlPanel();
+    rocket = new Rocket();
+    roads = new Roads();
+    RocketPlatform* platform = new RocketPlatform();
+    platform->rocket = rocket;
+    platform->panel = controlPanel;
+
+    // Order matters for the shadows: ground, then platform, then the rest
     scene.add(new SeaFloor());
-    scene.add(new Fish());
+    scene.add(roads);
+    scene.add(platform);
+    scene.add(bubbles);
+    //scene.add(new Fish());
     SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
     house->setPlayerNear(true);
     scene.add(house);
@@ -466,8 +499,22 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(rockHouse);
     scene.add(new EntertainmentArea());
 
+    //scene.add(new Fish());
+    scene.add(controlPanel);
+    scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
+    
+    scene.add(new Harbor());
+
+
+	Restaurant* restaurant = new Restaurant();
+	scene.add(restaurant);
+    
     scene.init();
+
+
+
+
     lastTime = GetTickCount();
     while (!done)                  // Loop That Runs While done=FALSE
     {
@@ -514,12 +561,50 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
                    if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(); }
                    if (keys['X']) { keys['X'] = false; rockHouse->tvChannel(x, z); }
+                   if (keys['C'] && z > 100) { keys['C'] = false;  PlaySoundA("sounds/ship.wav", NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+                   }
 
                     scene.update(dt);
 
 
 
 
+                    // Avoid a jump after the window was inactive
+                    if (dt > 0.1f) dt = 0.1f;
+
+                    Vec3 before = camera.position();
+                    camera.update(keys, dt);
+                    Vec3 wanted = camera.position();
+
+                    // L = launch key, R = reset
+                    if (keys['L'])
+                    {
+                        keys['L'] = FALSE;
+                        controlPanel->startCountdown();
+                    }
+
+                    if (keys['R'])
+                    {
+                        keys['R'] = FALSE;
+                        controlPanel->reset();
+                        rocket->reset();
+                    }
+                    
+
+                    scene.update(dt);
+
+                    // After update(), so the rocket collider matches what is drawn
+                    std::vector<Collider> colliders;
+                    scene.getColliders(colliders);
+                    camera.setPosition(
+                        collisionWorld.resolve(before, wanted, colliders));
+
+                    // The panel's countdown is the only launch timer
+                    if (controlPanel->isCountdownFinished())
+                        rocket->launch();
+
+                    // Screen 2 follows the rocket
+                    controlPanel->setRocketPhase(rocket->phase());
 
                     DrawGLScene();
                     SwapBuffers(hDC);

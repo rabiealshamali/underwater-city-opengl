@@ -1,8 +1,8 @@
 #include <windows.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <gl.h>
+#include <glu.h>
 #include <cmath>
-#include "../include/camera.h"
+#include "camera.h"
 
 Camera::Camera()
     : x(0.0f), y(5.0f), z(20.0f), yaw(0.0f), pitch(-0.25f)
@@ -81,4 +81,36 @@ void Camera::apply() const
         1,
         0
     );
+}
+float Camera::getX() const
+{
+    return x;
+}
+
+float Camera::getZ() const
+{
+    return z;
+}
+
+float Camera::getForwardX() const
+{
+    return sinf(yaw);
+}
+
+float Camera::getForwardZ() const
+{
+    return -cosf(yaw);
+}
+
+Vec3 Camera::position() const
+{
+    Vec3 p = { x, y, z };
+    return p;
+}
+
+void Camera::setPosition(const Vec3& p)
+{
+    x = p.x;
+    y = p.y;
+    z = p.z;
 }
