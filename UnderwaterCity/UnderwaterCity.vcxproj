@@ -26,6 +26,7 @@
     <ClCompile Include="src\Collision.cpp" />
     <ClCompile Include="src\Fish.cpp" />
     <ClCompile Include="src\GLTexture.cpp" />
+    <ClCompile Include="src\Harbor.cpp" />
     <ClCompile Include="src\RockHouse.cpp" />
     <ClCompile Include="src\SpongeBobHouse.cpp" />
     <ClCompile Include="src\House.cpp" />
@@ -46,6 +47,7 @@
     <ClInclude Include="include\Bubbles.h" />
     <ClInclude Include="include\EntertainmentArea.h" />
     <ClInclude Include="include\Environment.h" />
+    <ClInclude Include="include\Harbor.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SeaFloor.h" />
     <ClInclude Include="include\SpongeBobHouse.h" />
@@ -140,13 +142,13 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>D:\Projects\graphics\underwater-city-opengl\UnderwaterCity\include;C:\Projects\underwater-city-opengl\UnderwaterCity\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\SyrianTechnology\Desktop\Qais\mshru3_bianiat\underwater-city-opengl\UnderwaterCity\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>gdiplus.lib;GLU32.LIB;glut.lib;glut32.lib;OPENGL32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>C:\Projects\underwater-city-opengl\UnderwaterCity\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\OpenGL\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">

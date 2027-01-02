@@ -1,10 +1,10 @@
 #include <windows.h>
-#include <GL/gl.h>
+#include <gl.h>
 #include <cmath>
 #include <cstdio>
 
-#include "../include/Rocket.h"
-#include "../include/math3d.h"
+#include "Rocket.h"
+#include "math3d.h"
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")
 static const float PI = 3.14159265f;

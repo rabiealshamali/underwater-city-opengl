@@ -1,6 +1,6 @@
 #include <windows.h>
-#include <GL/gl.h>
-#include "../include/Scene.h"
+#include <gl.h>
+#include "Scene.h"
 
 Scene::~Scene()
 {

@@ -1,8 +1,8 @@
 #include <windows.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <gl.h>
+#include <glu.h>
 #include <cmath>
-#include "../include/RockHouse.h"
+#include "RockHouse.h"
 
 static const float R = 6.0f;       // dome radius
 static const float DEPTH = 2.4f;   // depth of the concave floor

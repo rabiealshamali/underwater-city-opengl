@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <GL/gl.h>
-#include "../include/House.h"
+#include "House.h"
 
 void House::draw() const
 {

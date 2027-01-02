@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <GL/gl.h>
-#include "../include/Roads.h"
-#include "../include/texture.h"
+#include "Roads.h"
+#include "texture.h"
 
 namespace
 {
@@ -20,9 +20,10 @@ namespace
     // Keep each side in increasing X order.
     const Branch BRANCHES[] = {
         { -17.0f, 11.0f,  12.0f },  // restaurant (future)
-        {   6.0f,  5.0f,  12.0f },  // house 1
-        {  22.0f,  5.0f,  12.0f },  // house 2
-        {  36.0f,  5.0f,  12.0f },  // house 3
+        {   0.0f, 11.0f,  82.0f }, // harbor dock entrance
+        {   6.0f,  5.0f,   9.5f },  // RockHouse entrance
+        {  25.0f,  5.0f,   9.5f },  // StoneHouse entrance
+        {  40.0f,  5.0f,   9.5f },  // SpongeBobHouse entrance
         { -17.0f, 11.0f,  -9.0f },  // playground + coral garden
         {  37.0f,  6.0f, -24.0f },  // rocket platform
     };

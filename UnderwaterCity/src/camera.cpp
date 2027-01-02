@@ -1,8 +1,8 @@
 #include <windows.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <gl.h>
+#include <glu.h>
 #include <cmath>
-#include "../include/camera.h"
+#include "camera.h"
 
 Camera::Camera()
     : x(0.0f), y(5.0f), z(20.0f), yaw(0.0f), pitch(-0.25f)

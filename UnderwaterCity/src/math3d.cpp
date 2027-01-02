@@ -1,4 +1,4 @@
-#include "../include/math3d.h"
+#include "math3d.h"
 #include <math.h>
 
 void m3dGetPlaneEquation(M3DVector4f planeEq, const M3DVector3f p1, const M3DVector3f p2, const M3DVector3f p3)

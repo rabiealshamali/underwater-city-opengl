@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <GL/gl.h>
 
-#include "../include/Fish.h"
+#include "Fish.h"
 
 void Fish::init()
 {

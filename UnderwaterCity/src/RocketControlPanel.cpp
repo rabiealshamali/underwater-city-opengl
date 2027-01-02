@@ -1,9 +1,9 @@
 #include <windows.h>
 #include <cmath>
-#include <gl.h>
-#include "RocketControlPanel.h"
-#include "texture.h"
-#include "math3d.h"
+#include <../include/GL.H>
+#include "../include/RocketControlPanel.h"
+#include "../include/texture.h"
+#include "../include/math3d.h"
 #include <GL/glu.h>
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")

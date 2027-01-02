@@ -1,8 +1,8 @@
 
 #include <windows.h>
-#include <GL/gl.h>
+#include <gl.h>
 
-#include "../include/Environment.h"
+#include "Environment.h"
 
 namespace
 {

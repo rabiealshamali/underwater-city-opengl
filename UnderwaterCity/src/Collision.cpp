@@ -1,4 +1,4 @@
-#include "../include/Collision.h"
+#include "Collision.h"
 #include <cmath>
 #include <cstddef>
 
@@ -9,6 +9,7 @@ static const float MIN_EYE_HEIGHT = 0.5f;    // same limit as Camera::update
 static const float GROUND_HALF = 100.0f;     // SeaFloor quad: -100 .. +100
 static const float STEP = 0.1f;              // longest movement checked at once
 static const float MAX_SWEEP = 3.0f;         // a bigger jump is a reset
+
 
 Collider MakeLathe(Vec3 pos, const Point2* points, int count)
 {
@@ -168,12 +169,20 @@ static bool Overlap(const Collider& c, Vec3 p, Vec3& push)
 static void KeepOnSeaFloor(Vec3& p)
 {
     const float limit = GROUND_HALF - CAMERA_RADIUS;
+    const float dockX = 5.0f - CAMERA_RADIUS;
+    const float dockZ = limit + 42.0f - CAMERA_RADIUS;
 
-    if (p.y < MIN_EYE_HEIGHT) p.y = MIN_EYE_HEIGHT;
-    if (p.x > limit) p.x = limit;
-    if (p.x < -limit) p.x = -limit;
-    if (p.z > limit) p.z = limit;
-    if (p.z < -limit) p.z = -limit;
+    if (p.y < MIN_EYE_HEIGHT)p.y = MIN_EYE_HEIGHT;
+    if (p.x > limit)p.x = limit;
+    if (p.x < -limit)p.x = -limit;
+    if (p.z > limit)
+    {
+        if (p.x > dockX && p.z>limit + 1)p.x = dockX;
+        if (p.x < -dockX && p.z>limit + 1)p.x = -dockX;
+        if (p.z > dockZ)p.z = dockZ;
+        if((p.x > dockX || p.x < -dockX)&&p.z>limit)p.z = limit;
+    }
+    if (p.z < -limit)p.z = -limit;
 }
 
 // Pushes p out of everything. Returns false if it is still squeezed.

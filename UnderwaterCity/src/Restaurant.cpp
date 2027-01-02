@@ -1,6 +1,6 @@
 
 #include <windows.h>
-#include <GL/gl.h>
+#include <gl.h>
 #include <cmath>
 
 #include "Restaurant.h"
@@ -9,10 +9,10 @@
 // CONFIGURATION
 // =====================================================
 
-static const float POS_X = 100.0f;
-static const float POS_Z = 70.0f;
+static const float POS_X = -16.7f;
+static const float POS_Z = 18;
 
-static const float MODEL_SCALE = 3.0f;
+static const float MODEL_SCALE = 1.0f;
 
 static const float WIDTH = 16.0f;
 static const float DEPTH = 14.0f;
@@ -128,6 +128,184 @@ static void plank(
         colors[variation][2]
     );
 }
+
+
+// =====================================================
+// RESTAURANT LIGHT SOURCES
+// =====================================================
+
+static void setupRestaurantLighting()
+{
+    glEnable(GL_LIGHTING);
+    glEnable(GL_COLOR_MATERIAL);
+    glEnable(GL_NORMALIZE);
+
+    glColorMaterial(
+        GL_FRONT_AND_BACK,
+        GL_AMBIENT_AND_DIFFUSE
+    );
+
+    GLfloat ambient[] = { 0.15f, 0.12f, 0.09f, 1.0f };
+    GLfloat specular[] = { 0.3f, 0.25f, 0.2f, 1.0f };
+
+    GLfloat diningColor[] = { 1.0f, 0.72f, 0.40f, 1.0f };
+    GLfloat kitchenColor[] = { 0.85f, 0.90f, 1.0f, 1.0f };
+
+    GLfloat lightPositions[3][4] =
+    {
+        { -3.0f, 3.60f, 2.4f, 1.0f },
+        {  3.0f, 3.60f, 2.4f, 1.0f },
+        {  5.8f, 3.60f, -5.3f, 1.0f }
+    };
+
+    for (int i = 0; i < 3; i++)
+    {
+        GLenum light = GL_LIGHT1 + i;
+
+        glLightfv(light, GL_POSITION, lightPositions[i]);
+        glLightfv(light, GL_AMBIENT, ambient);
+        glLightfv(
+            light,
+            GL_DIFFUSE,
+            i == 2 ? kitchenColor : diningColor
+        );
+        glLightfv(light, GL_SPECULAR, specular);
+
+        glLightf(light, GL_CONSTANT_ATTENUATION, 1.0f);
+        glLightf(light, GL_LINEAR_ATTENUATION, 0.025f);
+        glLightf(light, GL_QUADRATIC_ATTENUATION, 0.001f);
+
+        glEnable(light);
+    }
+}
+
+
+static void drawVisibleLamp(float x, float z)
+{
+    glPushAttrib(
+        GL_ENABLE_BIT |
+        GL_CURRENT_BIT |
+        GL_LINE_BIT
+    );
+
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    glPushMatrix();
+
+    glTranslatef(x, 4.25f, z);
+
+    // Hanging wire
+    box(
+        0, 0.10f, 0,
+        0.04f, 0.28f, 0.04f,
+        0.12f, 0.08f, 0.04f
+    );
+
+    // Lamp shade
+    glColor3f(0.24f, 0.14f, 0.065f);
+
+    glBegin(GL_QUAD_STRIP);
+
+    for (int i = 0; i <= 32; i++)
+    {
+        float a = TWO_PI * i / 32.0f;
+
+        glVertex3f(
+            0.10f * cosf(a), 0.0f,
+            0.10f * sinf(a)
+        );
+
+        glVertex3f(
+            0.38f * cosf(a), -0.34f,
+            0.38f * sinf(a)
+        );
+    }
+
+    glEnd();
+
+    // Golden rim
+    glColor3f(0.95f, 0.62f, 0.20f);
+    glLineWidth(3.0f);
+
+    glBegin(GL_LINE_LOOP);
+
+    for (int i = 0; i < 32; i++)
+    {
+        float a = TWO_PI * i / 32.0f;
+
+        glVertex3f(
+            0.38f * cosf(a),
+            -0.34f,
+            0.38f * sinf(a)
+        );
+    }
+
+    glEnd();
+
+    // Bright bulb
+    glColor3f(1.0f, 0.85f, 0.30f);
+
+    glPushMatrix();
+
+    glTranslatef(0, -0.45f, 0);
+
+    const int segments = 20;
+    const int rings = 10;
+    const float radius = 0.13f;
+
+    for (int j = 0; j < rings; j++)
+    {
+        float lat0 = -PI * 0.5f + PI * j / rings;
+        float lat1 = -PI * 0.5f + PI * (j + 1) / rings;
+
+        glBegin(GL_QUAD_STRIP);
+
+        for (int i = 0; i <= segments; i++)
+        {
+            float a = TWO_PI * i / segments;
+
+            glVertex3f(
+                radius * cosf(lat0) * cosf(a),
+                radius * sinf(lat0),
+                radius * cosf(lat0) * sinf(a)
+            );
+
+            glVertex3f(
+                radius * cosf(lat1) * cosf(a),
+                radius * sinf(lat1),
+                radius * cosf(lat1) * sinf(a)
+            );
+        }
+
+        glEnd();
+    }
+
+    glPopMatrix();
+
+    glPopMatrix();
+
+    glPopAttrib();
+}
+
+
+
+
+// =====================================================
+// RESTAURANT LAMPS
+// =====================================================
+
+static void drawRestaurantLamps()
+{
+    drawVisibleLamp(-3.0f, 2.4f);
+    drawVisibleLamp(3.0f, 2.4f);
+    drawVisibleLamp(5.8f, -5.3f);
+}
+
+
+
+
 // =====================================================
 // ROUND WOODEN TABLE
 // =====================================================
@@ -232,8 +410,209 @@ static void drawClassicChair()
         0.38f, 0.23f, 0.12f
     );
 }
+
+
+
+
+
 // =====================================================
-// TABLE WITH FOUR CHAIRS
+// ALL RESTAURANT LAMPS
+// =====================================================
+
+
+
+
+
+// =====================================================
+// FOOD DISKS
+// =====================================================
+
+static void drawFoodDisk(
+    float y,
+    float radius,
+    float height,
+    float r, float g, float b)
+{
+    const int segments = 24;
+
+    // Side
+    glColor3f(r * 0.78f, g * 0.78f, b * 0.78f);
+
+    glBegin(GL_QUAD_STRIP);
+
+    for (int i = 0; i <= segments; i++)
+    {
+        float a = TWO_PI * i / segments;
+
+        float x = cosf(a) * radius;
+        float z = sinf(a) * radius;
+
+        glNormal3f(cosf(a), 0, sinf(a));
+
+        glVertex3f(x, y, z);
+        glVertex3f(x, y + height, z);
+    }
+
+    glEnd();
+
+    // Top
+    glColor3f(r, g, b);
+
+    glBegin(GL_TRIANGLE_FAN);
+
+    glNormal3f(0, 1, 0);
+    glVertex3f(0, y + height, 0);
+
+    for (int i = 0; i <= segments; i++)
+    {
+        float a = TWO_PI * i / segments;
+
+        glVertex3f(
+            cosf(a) * radius,
+            y + height,
+            sinf(a) * radius
+        );
+    }
+
+    glEnd();
+}
+
+
+// =====================================================
+// WHITE PLATE
+// =====================================================
+
+static void drawBurgerPlate()
+{
+    // White plate body
+    drawFoodDisk(
+        1.365f,
+        0.32f,
+        0.035f,
+        0.88f, 0.88f, 0.84f
+    );
+
+    // Raised plate rim
+    drawFoodDisk(
+        1.395f,
+        0.32f,
+        0.025f,
+        0.98f, 0.98f, 0.95f
+    );
+
+    // Inner serving surface
+    drawFoodDisk(
+        1.420f,
+        0.255f,
+        0.008f,
+        0.95f, 0.95f, 0.91f
+    );
+}
+
+
+// =====================================================
+// KRABBY PATTY BURGER
+// =====================================================
+
+static void drawBurger()
+{
+    glPushMatrix();
+
+    // Bottom bun
+    drawFoodDisk(
+        1.43f,
+        0.19f,
+        0.09f,
+        0.75f, 0.38f, 0.12f
+    );
+
+    // Beef patty
+    drawFoodDisk(
+        1.51f,
+        0.195f,
+        0.075f,
+        0.30f, 0.12f, 0.045f
+    );
+
+    // Cheese
+    drawFoodDisk(
+        1.575f,
+        0.205f,
+        0.035f,
+        1.0f, 0.75f, 0.08f
+    );
+
+    // Lettuce
+    drawFoodDisk(
+        1.605f,
+        0.20f,
+        0.035f,
+        0.15f, 0.65f, 0.12f
+    );
+
+    // Tomato
+    drawFoodDisk(
+        1.635f,
+        0.18f,
+        0.035f,
+        0.85f, 0.12f, 0.08f
+    );
+
+    // Top bun
+    drawFoodDisk(
+        1.665f,
+        0.19f,
+        0.105f,
+        0.85f, 0.48f, 0.16f
+    );
+
+    // Sesame seeds
+    glColor3f(1.0f, 0.88f, 0.55f);
+
+    for (int i = 0; i < 9; i++)
+    {
+        float a = TWO_PI * i / 9.0f;
+
+        float x = cosf(a) * 0.11f;
+        float z = sinf(a) * 0.11f;
+
+        box(
+            x,
+            1.775f,
+            z,
+            0.025f,
+            0.008f,
+            0.012f,
+            1.0f, 0.88f, 0.55f
+        );
+    }
+
+    box(
+        0, 1.775f, 0,
+        0.025f, 0.008f, 0.012f,
+        1.0f, 0.88f, 0.55f
+    );
+
+    glPopMatrix();
+}
+
+
+// =====================================================
+// BURGER WITH PLATE
+// =====================================================
+
+static void drawBurgerMeal()
+{
+    glPushMatrix();
+
+    drawBurgerPlate();
+    drawBurger();
+
+    glPopMatrix();
+}
+
+// =====================================================
+// TABLE WITH tow CHAIRS
 // =====================================================
 
 static void drawDiningSet(float x, float z)
@@ -245,7 +624,17 @@ static void drawDiningSet(float x, float z)
     // Table
 
     drawRoundTable();
+    // Burger meal for front chair
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.48f);
+    drawBurgerMeal();
+    glPopMatrix();
 
+    // Burger meal for back chair
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, -0.48f);
+    drawBurgerMeal();
+    glPopMatrix();
     // Front chair
 
     glPushMatrix();
@@ -356,6 +745,369 @@ static void drawKitchenTable()
         0.95f, 0.75f, 0.15f
     );
 }
+
+// =====================================================
+// MANUAL KRUSTY KRAB CASHIER BOAT
+// =====================================================
+
+static void drawBoatPorthole(float side, float z)
+{
+    const float x = side * 0.70f;
+    const float y = 0.83f;
+
+    // Dark outer rim
+    glColor3f(0.16f, 0.10f, 0.055f);
+    glBegin(GL_TRIANGLE_FAN);
+
+    glNormal3f(side, 0, 0);
+    glVertex3f(x, y, z);
+
+    for (int i = 0; i <= 24; i++)
+    {
+        float a = TWO_PI * i / 24.0f;
+
+        glVertex3f(
+            x,
+            y + cosf(a) * 0.15f,
+            z + sinf(a) * 0.15f
+        );
+    }
+
+    glEnd();
+
+    // Golden ring
+    glColor3f(0.85f, 0.58f, 0.20f);
+
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex3f(x + side * 0.012f, y, z);
+
+    for (int i = 0; i <= 24; i++)
+    {
+        float a = TWO_PI * i / 24.0f;
+
+        glVertex3f(
+            x + side * 0.012f,
+            y + cosf(a) * 0.115f,
+            z + sinf(a) * 0.115f
+        );
+    }
+
+    glEnd();
+
+    // Blue glass
+    glColor3f(0.12f, 0.48f, 0.62f);
+
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex3f(x + side * 0.025f, y, z);
+
+    for (int i = 0; i <= 24; i++)
+    {
+        float a = TWO_PI * i / 24.0f;
+
+        glVertex3f(
+            x + side * 0.025f,
+            y + cosf(a) * 0.085f,
+            z + sinf(a) * 0.085f
+        );
+    }
+
+    glEnd();
+}
+
+
+// =====================================================
+// BOAT HULL
+// =====================================================
+
+static void drawCashierBoat()
+{
+    glPushAttrib(
+        GL_ENABLE_BIT |
+        GL_CURRENT_BIT |
+        GL_LIGHTING_BIT |
+        GL_LINE_BIT
+    );
+
+    glDisable(GL_TEXTURE_2D);
+
+    glPushMatrix();
+
+    // Position next to the kitchen
+    glTranslatef(-0.8f, 0.084f, -4.80f);
+
+    // Boat dimensions
+    glScalef(0.80f, 0.80f, 0.80f);
+
+    const int N = 7;
+
+    const float z[N] =
+    {
+        -1.60f, -1.30f, -0.80f,
+         0.00f,
+         0.80f, 1.30f, 1.60f
+    };
+
+    const float bottomWidth[N] =
+    {
+        0.02f, 0.22f, 0.38f,
+        0.42f,
+        0.38f, 0.22f, 0.02f
+    };
+
+    const float topWidth[N] =
+    {
+        0.05f, 0.42f, 0.72f,
+        0.82f,
+        0.72f, 0.42f, 0.05f
+    };
+
+    const float bottomY = 0.47f;
+    const float topY = 1.20f;
+
+    const float wood[4][3] =
+    {
+        {0.30f, 0.16f, 0.075f},
+        {0.43f, 0.25f, 0.11f},
+        {0.53f, 0.33f, 0.16f},
+        {0.38f, 0.21f, 0.09f}
+    };
+
+    // ---------------------------------------------
+    // Bottom of hull
+    // ---------------------------------------------
+
+    glBegin(GL_QUADS);
+
+    glNormal3f(0, -1, 0);
+
+    for (int i = 0; i < N - 1; i++)
+    {
+        glColor3f(0.27f, 0.14f, 0.065f);
+
+        glVertex3f(-bottomWidth[i], bottomY, z[i]);
+        glVertex3f(bottomWidth[i], bottomY, z[i]);
+
+        glVertex3f(
+            bottomWidth[i + 1],
+            bottomY,
+            z[i + 1]
+        );
+
+        glVertex3f(
+            -bottomWidth[i + 1],
+            bottomY,
+            z[i + 1]
+        );
+    }
+
+    glEnd();
+
+
+    // ---------------------------------------------
+    // Wooden sides - horizontal plank layers
+    // ---------------------------------------------
+
+    for (int side = -1; side <= 1; side += 2)
+    {
+        for (int row = 0; row < 4; row++)
+        {
+            float t0 = row / 4.0f;
+            float t1 = (row + 1) / 4.0f;
+
+            float y0 = bottomY + (topY - bottomY) * t0;
+            float y1 = bottomY + (topY - bottomY) * t1;
+
+            glBegin(GL_QUADS);
+
+            for (int i = 0; i < N - 1; i++)
+            {
+                float w00 =
+                    bottomWidth[i] +
+                    (topWidth[i] - bottomWidth[i]) * t0;
+
+                float w01 =
+                    bottomWidth[i + 1] +
+                    (topWidth[i + 1] - bottomWidth[i + 1]) * t0;
+
+                float w10 =
+                    bottomWidth[i] +
+                    (topWidth[i] - bottomWidth[i]) * t1;
+
+                float w11 =
+                    bottomWidth[i + 1] +
+                    (topWidth[i + 1] - bottomWidth[i + 1]) * t1;
+
+                int colorIndex = (i + row) % 4;
+
+                glColor3f(
+                    wood[colorIndex][0],
+                    wood[colorIndex][1],
+                    wood[colorIndex][2]
+                );
+
+                glNormal3f(side * 0.8f, 0.5f, 0);
+
+                glVertex3f(side * w00, y0, z[i]);
+                glVertex3f(side * w01, y0, z[i + 1]);
+                glVertex3f(side * w11, y1, z[i + 1]);
+                glVertex3f(side * w10, y1, z[i]);
+            }
+
+            glEnd();
+        }
+    }
+
+
+    // ---------------------------------------------
+    // Upper wooden rails
+    // ---------------------------------------------
+
+    for (int side = -1; side <= 1; side += 2)
+    {
+        for (int i = 0; i < N - 1; i++)
+        {
+            float averageWidth =
+                (topWidth[i] + topWidth[i + 1]) * 0.5f;
+
+            float halfRail =
+                averageWidth < 0.15f
+                ? averageWidth * 0.65f
+                : 0.12f;
+
+            float dz = z[i + 1] - z[i];
+
+            box(
+                side * (averageWidth - halfRail),
+                1.17f,
+                (z[i] + z[i + 1]) * 0.5f,
+                halfRail * 2.0f,
+                0.18f,
+                dz + 0.025f,
+                0.30f, 0.15f, 0.065f
+            );
+        }
+    }
+
+
+    // ---------------------------------------------
+    // Interior wooden deck
+    // ---------------------------------------------
+
+    box(
+        0, 1.00f, 0,
+        1.20f, 0.09f, 2.65f,
+        0.48f, 0.29f, 0.13f
+    );
+
+
+    // ---------------------------------------------
+    // Bow and stern decorative caps
+    // ---------------------------------------------
+
+    box(
+        0, 1.17f, -1.42f,
+        0.48f, 0.18f, 0.20f,
+        0.57f, 0.35f, 0.16f
+    );
+
+    box(
+        0, 1.17f, 1.42f,
+        0.48f, 0.18f, 0.20f,
+        0.57f, 0.35f, 0.16f
+    );
+
+
+    // ---------------------------------------------
+    // Cashier counter base
+    // ---------------------------------------------
+
+    box(
+        0, 1.05f, 0,
+        1.05f, 0.47f, 0.72f,
+        0.35f, 0.19f, 0.085f
+    );
+
+    // Front decorative panel
+    box(
+        0, 1.10f, 0.38f,
+        0.90f, 0.32f, 0.09f,
+        0.52f, 0.30f, 0.13f
+    );
+
+    // Countertop
+    box(
+        0, 1.52f, 0,
+        1.32f, 0.13f, 0.92f,
+        0.62f, 0.39f, 0.19f
+    );
+
+
+    // ---------------------------------------------
+    // Cash register
+    // ---------------------------------------------
+
+    // Register base
+    box(
+        0, 1.65f, -0.12f,
+        0.48f, 0.18f, 0.40f,
+        0.22f, 0.23f, 0.24f
+    );
+
+    // Screen
+    box(
+        0, 1.82f, -0.24f,
+        0.40f, 0.27f, 0.12f,
+        0.045f, 0.07f, 0.08f
+    );
+
+    // Screen highlight
+    box(
+        0, 1.94f, -0.172f,
+        0.30f, 0.025f, 0.012f,
+        0.18f, 0.65f, 0.78f
+    );
+
+    // Cash drawer
+    box(
+        0, 1.65f, 0.38f,
+        0.48f, 0.13f, 0.25f,
+        0.28f, 0.29f, 0.30f
+    );
+
+    // Drawer handle
+    box(
+        0, 1.70f, 0.515f,
+        0.17f, 0.035f, 0.025f,
+        0.80f, 0.65f, 0.30f
+    );
+
+
+    // ---------------------------------------------
+    // Portholes
+    // ---------------------------------------------
+
+    drawBoatPorthole(-1, -0.65f);
+    drawBoatPorthole(-1, 0.65f);
+
+    drawBoatPorthole(1, -0.65f);
+    drawBoatPorthole(1, 0.65f);
+
+
+    // ---------------------------------------------
+    // Wood decoration on the bow
+    // ---------------------------------------------
+
+    box(
+        0, 1.34f, -1.30f,
+        0.30f, 0.10f, 0.08f,
+        0.75f, 0.48f, 0.20f
+    );
+
+    glPopMatrix();
+
+    glPopAttrib();
+}
+
 static void drawFrontNail(float x, float y, float z)
 {
     const float radius = 0.045f;
@@ -480,6 +1232,8 @@ Restaurant::Restaurant()
     kitchenDoorTargetAngle(0.0f)
 {
 }
+
+
 
 // =====================================================
 // DOOR INTERACTION
@@ -656,7 +1410,11 @@ void Restaurant::update(float dt)
 
 void Restaurant::draw() const
 {
-    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT);
+    glPushAttrib(
+        GL_ENABLE_BIT |
+        GL_CURRENT_BIT |
+        GL_LIGHTING_BIT
+    );
 
     glDisable(GL_TEXTURE_2D);
 
@@ -670,9 +1428,22 @@ void Restaurant::draw() const
         MODEL_SCALE
     );
 
+    // Enable local restaurant lighting
+    setupRestaurantLighting();
+
+    // Main building
     drawBuilding();
+
+    // Contact shadows on the floor
+  //  drawRestaurantShadows();
+
+    // Doors and furniture
     drawDoor();
     drawFurniture();
+
+    // Visible hanging lamps
+    drawRestaurantLamps();
+
     drawNails();
 
     glPopMatrix();
@@ -1178,6 +1949,9 @@ void Restaurant::drawFurniture() const
     // Kitchen equipment
     drawGriddle();
     drawKitchenTable();
+
+    // Cashier boat
+    drawCashierBoat();
 }
 // =====================================================
 // TRANSPARENT OBJECTS

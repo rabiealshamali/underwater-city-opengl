@@ -1,5 +1,5 @@
 
-#include "../include/GLTexture.h"
+#include "GLTexture.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,32 +1,35 @@
 #include <windows.h>    // Header File For Windows
-#include <gl.h>      // Header File For The OpenGL32 Library
+#include <GL.H>      // Header File For The OpenGL32 Library
 #include <glu.h>      // Header File For The GLu32 Library
 #include <glaux.h>    // Header File For The Glaux Library
 #include <cmath>
-#include "../include/camera.h"
-#include "../include/Scene.h"
-#include "../include/SeaFloor.h"
-#include "../include/House.h"
-#include "../include/GLTexture.h"
-#include "../include/Fish.h"
-#include "../include/SpongeBobHouse.h"
-#include "../include/StoneHouse.h"
-#include "../include/RockHouse.h"
-#include <../include/texture.h>
-#include "../include/EntertainmentArea.h"
-#include "../include/Roads.h"
+#include "camera.h"
+#include "Scene.h"
+#include "SeaFloor.h"
+#include "House.h"
+#include "GLTexture.h"
+#include "Fish.h"
+#include "SpongeBobHouse.h"
+#include "StoneHouse.h"
+#include "RockHouse.h"
+#include "texture.h"
+#include "EntertainmentArea.h"
+#include "Roads.h"
 #include <windowsx.h>
-#include "../include/Bubbles.h"
-#include "../include/Environment.h"
+#include "Bubbles.h"
+#include "Environment.h"
+#include "Harbor.h"
+#include <mmsystem.h>
 
-#include "../include/texture.h"
-#include "../include/Fish.h"
-#include "../include/RocketPlatform.h"
-#include "../include/RocketControlPanel.h"
-#include "../include/Rocket.h"
+
+#include "texture.h"
+#include "Fish.h"
+#include "RocketPlatform.h"
+#include "RocketControlPanel.h"
+#include "Rocket.h"
+#include <Restaurant.h>
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
-
 
 HDC      hDC = NULL;    // Private GDI Device Context
 HGLRC    hRC = NULL;    // Permanent Rendering Cntext
@@ -110,6 +113,7 @@ int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
     Environment::updateLighting();
 
     scene.draw();
+
 
     return TRUE;
 }
@@ -499,7 +503,17 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(controlPanel);
     scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
+    
+    scene.add(new Harbor());
+
+
+	Restaurant* restaurant = new Restaurant();
+	scene.add(restaurant);
+    
     scene.init();
+
+
+
 
     lastTime = GetTickCount();
     while (!done)                  // Loop That Runs While done=FALSE
@@ -547,6 +561,8 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
 
                    if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(); }
                    if (keys['X']) { keys['X'] = false; rockHouse->tvChannel(x, z); }
+                   if (keys['C'] && z > 100) { keys['C'] = false;  PlaySoundA("sounds/ship.wav", NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+                   }
 
                     scene.update(dt);
 
@@ -573,6 +589,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
                         controlPanel->reset();
                         rocket->reset();
                     }
+                    
 
                     scene.update(dt);
 

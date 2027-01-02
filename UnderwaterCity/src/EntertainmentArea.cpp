@@ -1,10 +1,10 @@
 #include <windows.h>
-#include <GL/gl.h>
+#include <gl.h>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 
-#include "../include/EntertainmentArea.h"
+#include "EntertainmentArea.h"
 
 namespace
 {
