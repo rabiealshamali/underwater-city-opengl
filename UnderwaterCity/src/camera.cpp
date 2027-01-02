@@ -12,9 +12,25 @@ Camera::Camera()
 void Camera::update(const bool* keys, float dt)
 {
     float move = 8.0f * dt;
-
+	float turn = 1.5f * dt;
     float fx = sinf(yaw);
     float fz = -cosf(yaw);
+
+    if (keys[VK_LEFT])  yaw -= turn;
+    if (keys[VK_RIGHT]) yaw += turn;
+
+    if (keys[VK_UP]) {
+        pitch += turn;
+        if (pitch > 1.5f) pitch = 1.5f;
+    }
+    if (keys[VK_DOWN]) {
+        pitch -= turn;
+        if (pitch < -1.5f) pitch = -1.5f;
+    }
+
+
+
+
 
     if (keys['W'])
     {

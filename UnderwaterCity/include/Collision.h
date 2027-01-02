@@ -17,6 +17,7 @@ struct Collider
     float yaw;          // degrees around Y, same meaning as glRotatef
     float tilt;         // degrees, same value as Rocket::tilt
     float pivotY;       // height of the point the tilt turns around
+    float pivotZ;       // Z offset of the pivot point (for hinges like RockHouse)
     float halfWidth;    // PRISM only
     std::vector<Point2> profile;
 };

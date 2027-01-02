@@ -5,7 +5,7 @@
 
 namespace
 {
-    const float ROAD_Y = 0.05f;
+    const float ROAD_Y = 0.001f;
     const float X_START = -100.0f; // main road: 200 units along X
     const float X_END = 100.0f;
     const float ROAD_Z = -2.0f;   // same line as the old main street

@@ -162,6 +162,7 @@ public:
 	bool textured;
 	void Load(char* name);	// Loads a model
 	void Draw();			// Draws the model
+	void DrawShadow();		// Draws the model's shadow
 	FILE* bin3ds;			// The binary 3ds file
 	Model_3DS();			// Constructor
 	virtual ~Model_3DS();	// Destructor

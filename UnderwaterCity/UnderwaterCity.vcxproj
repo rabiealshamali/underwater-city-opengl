@@ -46,6 +46,8 @@
     <ClInclude Include="include\Bubbles.h" />
     <ClInclude Include="include\EntertainmentArea.h" />
     <ClInclude Include="include\Environment.h" />
+    <ClInclude Include="include\RockHouse.h" />
+    <ClInclude Include="include\RoomLight.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SeaFloor.h" />
     <ClInclude Include="include\SpongeBobHouse.h" />

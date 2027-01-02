@@ -28,7 +28,8 @@ void SeaFloor::init()
 
 void SeaFloor::draw() const
 {
-    const float cx = 6.0f, cz = 7.0f, R = 6.0f;   // hole of the rock house
+	const float scaleRock = 1.4f;                       // scale of the rock house
+    const float cx = 6.0f , cz = 20.0f , R = 6.0f * scaleRock;     // hole of the rock house
     const int SEGMENTS = 72, RINGS = 50;          // small tiles for the fog
 
     glEnable(GL_TEXTURE_2D);

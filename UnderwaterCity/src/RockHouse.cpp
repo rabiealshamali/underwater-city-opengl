@@ -3,8 +3,9 @@
 #include <GL/glu.h>
 #include <cmath>
 #include "../include/RockHouse.h"
-
-static const float R = 6.0f;       // dome radius
+#include "../include/math3d.h"
+static const float scaleRock = 1.4f;                       // scale of the rock house
+static const float R = 6.0f * scaleRock;       // dome radius
 static const float DEPTH = 2.4f;   // depth of the concave floor
 static const float EYE = 1.4f;
 
@@ -25,8 +26,8 @@ void RockHouse::init()
     char b[] = "models/spongebob_house/bed.3ds";
     tv.Load(t);
     bed.Load(b);
-	screens[0].LoadBMP("models/rock_house/tv_screen.bmp"); // default screen on tv
-    screens[1].LoadBMP("models/rock_house/channel2.bmp"); 
+    screens[0].LoadBMP("models/rock_house/tv_screen.bmp"); // default screen on tv
+    screens[1].LoadBMP("models/rock_house/channel2.bmp");
     screens[2].LoadBMP("models/rock_house/channel3.bmp");
     screens[3].LoadBMP("models/rock_house/black.bmp");
 }
@@ -58,11 +59,43 @@ void RockHouse::halfSphere(bool top) const
 
 void RockHouse::draw() const
 {
+    light.begin(
+        px,
+        pz,
+        R,
+        0.15f + 0.6f * angle / 75.0f
+    );
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
     glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
     glColor3f(1, 1, 1);
     glPushMatrix();
     glTranslatef(px, 0, pz);
+    glRotatef(180.0f, 0.0f, 1.0f, 0.0f);   // door faces the road
+
+    glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, 1);
+    if (tvOn)
+    {
+        const float c[3][3] = { {0.3f,0.6f,1.0f}, {0.4f,0.4f,0.9f}, {0.9f,0.8f,0.7f} };
+        //  ›⁄Ì· ÷Ê¡ «· ·›«“ „»«‘—… ⁄»— OpenGL ·ÌﬂÊ‰ „” ﬁ·« ⁄‰ ≈ÿ›«¡ «··„»… »“— L
+        GLfloat pos[] = { 0.0f, floorY(0, -1.3f) + 1.0f, -1.3f, 1.0f };
+        GLfloat diff[] = { c[channel][0], c[channel][1], c[channel][2], 1.0f };
+        GLfloat spec[] = { c[channel][0] * 0.5f, c[channel][1] * 0.5f, c[channel][2] * 0.5f, 1.0f };
+        GLfloat amb[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+        glEnable(GL_LIGHT2);
+        glLightfv(GL_LIGHT2, GL_POSITION, pos);
+        glLightfv(GL_LIGHT2, GL_DIFFUSE, diff);
+        glLightfv(GL_LIGHT2, GL_SPECULAR, spec);
+        glLightfv(GL_LIGHT2, GL_AMBIENT, amb);
+        glLightf(GL_LIGHT2, GL_CONSTANT_ATTENUATION, 1.0f);
+        glLightf(GL_LIGHT2, GL_LINEAR_ATTENUATION, 0.12f);
+        glLightf(GL_LIGHT2, GL_QUADRATIC_ATTENUATION, 0.04f);
+    }
+    else
+    {
+        glDisable(GL_LIGHT2);
+    }
+
 
     rock.Use();                    // concave floor
     glPushMatrix();
@@ -74,6 +107,8 @@ void RockHouse::draw() const
     glTranslatef(0, 0, -R);
     glRotatef(-angle, 1, 0, 0);
     glTranslatef(0, 0, R);
+    light.spot(GL_LIGHT1, 0.6f, 2.4f, -0.1f, 0, -1, 0, 60, 1.0f, 0.55f, 0.2f);
+    light.bulb(0.0f, 5.5f, -0.1f, 0.22f);
     halfSphere(true);
     glPopMatrix();
 
@@ -81,18 +116,15 @@ void RockHouse::draw() const
     glTranslatef(-0.65f, floorY(0, -1.8f) + 0.5f, -1.8f);
     glScalef(1.3f, 1.0f, 1.0f);
     tv.Draw();
-
+    glDisable(GL_LIGHTING);        // «·‘«‘…  ÷Ì¡ »‰›”Â«
     screens[tvOn ? channel : 3].Use();
-   
-
-    glBegin(GL_QUADS);              // ‘«‘… √„«„ ‘«‘… «·„ÊœÌ· »ﬁ·Ì·
+    glBegin(GL_QUADS);
     glTexCoord2f(0, 0); glVertex3f(0, 0, 0.01f);
     glTexCoord2f(1, 0); glVertex3f(1, 0, 0.01f);
     glTexCoord2f(1, 1); glVertex3f(1, 1, 0.01f);
     glTexCoord2f(0, 1); glVertex3f(0, 1, 0.01f);
     glEnd();
-
-
+    glEnable(GL_LIGHTING);
     glPopMatrix();
 
     glPushMatrix();                // bed
@@ -106,31 +138,21 @@ void RockHouse::draw() const
     chair.draw(0.6f, floorY(0.6f, 0.8f), 0.8f, 180);
     chair.draw(1.55f, floorY(1.55f, -0.1f), -0.1f, -90);
 
+    // [«· ⁄œÌ· 2]: Õ–› ﬂ ·… «·›«‰Ê” «·ﬁœÌ„… Ê«” »œ«·Â« »œ«·… light.bulb
+    //   Ê·Ï —”„ «·„’»«Õ Ê €ÌÌ— Õ«· Â (—„«œÌ/„ ÊÂÃ) »“— L Ê·Ê‰Â »“— K  ·ﬁ«∆Ì«
+
+
     glPopMatrix();
     glPopClientAttrib();
     glPopAttrib();
-}
-
-bool RockHouse::isBlocked(float x, float y, float z) const
-{
-    float lx = x - px, lz = z - pz;
-
-    if (angle < 45.0f)             // closed dome is a wall
-    {
-        float d = sqrtf(lx * lx + y * y + lz * lz);
-        if (d > R - 0.25f && d < R + 0.25f) return true;
-    }
-    if (y > 1.8f) return false;
-    if (fabsf(lx + 1.5f) < 0.55f && fabsf(lz) < 0.9f) return true;          // bed
-    if (fabsf(lx - 0.6f) < 0.6f && fabsf(lz + 0.1f) < 0.45f) return true;   // table
-    if (fabsf(lx) < 0.95f && fabsf(lz + 1.85f) < 0.35f) return true;        // tv
-    if (fabsf(lx - 0.6f) < 0.4f && fabsf(lz - 0.8f) < 0.4f) return true;    // chair 1
-    if (fabsf(lx - 1.55f) < 0.4f && fabsf(lz + 0.1f) < 0.4f) return true;   // chair 2
-    return false;
+    shadow();
+    light.end();                   // √ŒÌ—«
+   
 }
 
 bool RockHouse::ground(float x, float y, float z, float& outY) const
 {
+    x = 2 * px - x;  z = 2 * pz - z;   // rotated 180
     float lx = x - px, lz = z - pz;
     if (lx * lx + lz * lz > R * R || y > 2.5f) return false;
     outY = floorY(lx, lz) + EYE;
@@ -139,13 +161,91 @@ bool RockHouse::ground(float x, float y, float z, float& outY) const
 
 float RockHouse::distanceToDoor(float x, float z) const
 {
+    x = 2 * px - x;  z = 2 * pz - z;   // rotated 180
     float d = sqrtf((x - px) * (x - px) + (z - pz) * (z - pz)) - R;
     return d > 0 ? d : 0;
 }
 
 void RockHouse::interact(float x, float y, float z)
 {
+    x = 2 * px - x;  z = 2 * pz - z;   // rotated 180
     float d = sqrtf((x - px) * (x - px) + y * y + (z - pz) * (z - pz));
     if (open && d > R - 0.5f && d < R + 0.5f) return;   // don't close on the camera
     open = !open;
+}
+
+// ======================================
+// Collision (the house is turned 180 degrees)
+// ======================================
+void RockHouse::getColliders(std::vector<Collider>& out) const
+{
+    Point2 shell[18];
+    for (int i = 0; i < 9; i++)
+    {
+        float a = i * 3.14159265f / 16.0f;
+        shell[i] = { (R + 0.15f) * cosf(a), (R + 0.15f) * sinf(a) };
+        shell[17 - i] = { (R - 0.15f) * cosf(a), (R - 0.15f) * sinf(a) };
+    }
+    shell[8].a = shell[9].a = 0.0f;
+
+    Collider dome = MakeLathe({ px, 0, pz }, shell, 18);
+    dome.yaw = 180.0f;       // ‰›” œÊ—«‰ «·»Ì  ›Ì draw()
+    dome.pivotZ = -R;        // ‰›” „›’·… «·ﬁ»… ›Ì draw()
+    dome.tilt = angle;      // ‰›” “«ÊÌ… › Õ «·ﬁ»… ›Ì draw()
+    out.push_back(dome);
+
+    // «·√À«À Ì»ﬁÏ ﬂ„« ÂÊ
+    auto box = [&](float lx, float lz, float w, float d)
+        {
+            out.push_back(MakeBox({ px - lx, -0.5f, pz - lz }, 180, w, 4.0f, d));
+        };
+    box(-1.5f, 0.0f, 0.9f, 1.55f);                        // bed
+    box(0.6f, -0.1f, 1.0f, 0.65f);                        // table
+    box(0.6f, 0.8f, 0.5f, 0.5f);                          // chair
+    box(1.55f, -0.1f, 0.5f, 0.5f);                        // chair
+    box(0.0f, -1.8f, 1.6f, 0.35f);                        // TV
+}
+
+
+void RockHouse::shadow() const
+{
+    // À·«À ‰ﬁ«ÿ ⁄·Ï „” ÊÏ «·Ÿ·
+    M3DVector3f points[3] = {
+        { 0.0f, 1.1, 1.0f},
+        { 1.0f, 1.1, 0.0f },
+        { 0.0f, 1.1, 0.0f }
+    };
+
+    // « Ã«Â «·‘„” ‰›”Â «·„” Œœ„ ›Ì Environment
+    GLfloat sunDirection[4] = { 0.3f, 1.0f, 0.5f, 0.0f };
+
+    M3DVector4f plane;
+    M3DMatrix44f shadowMat;
+    m3dGetPlaneEquation(plane, points[0], points[1], points[2]);
+    m3dMakePlanarShadowMatrix(shadowMat, plane, sunDirection);
+
+    const GLfloat black[] = { 0.0f, 0.0f, 0.0f, 0.45f };      // 0.45 ‘›«›Ì… «·Ÿ·
+    const GLfloat shade[] = { 0.0f, 0.05f, 0.12f, 1.0f };     // ·Ê‰ «·Ÿ·
+
+    glPushAttrib(GL_ALL_ATTRIB_BITS);
+
+    // ‰ Ã«Â· glColor œ«Œ·  Ê«»⁄ «·—”„ Ê‰” Œœ„ „«œ… œ«ﬂ‰…
+    glEnable(GL_LIGHTING);
+    glDisable(GL_COLOR_MATERIAL);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, black);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, black);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, shade);
+
+    glDisable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    //glDepthFunc(GL_LESS);          // Ì„‰⁄  —«ﬂ„ «·”Ê«œ ⁄‰œ  œ«Œ· «·ÊÃÊÂ
+
+    glPushMatrix();
+    glMultMatrixf((GLfloat*)shadowMat);
+    glScalef(0.3, DEPTH / R, 0.3);
+    halfSphere(false);
+    glPopMatrix();
+
+    glPopAttrib();
 }
