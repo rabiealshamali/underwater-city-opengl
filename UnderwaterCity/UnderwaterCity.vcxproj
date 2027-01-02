@@ -26,6 +26,7 @@
     <ClCompile Include="src\Environment.cpp" />
     <ClCompile Include="src\Fish.cpp" />
     <ClCompile Include="src\GLTexture.cpp" />
+    <ClCompile Include="src\Harbor.cpp" />
     <ClCompile Include="src\RockHouse.cpp" />
     <ClCompile Include="src\SpongeBobHouse.cpp" />
     <ClCompile Include="src\math3d.cpp" />
@@ -42,6 +43,7 @@
     <ClInclude Include="include\Environment.h" />
     <ClInclude Include="include\Fish.h" />
     <ClInclude Include="include\gltexture.h" />
+    <ClInclude Include="include\Harbor.h" />
     <ClInclude Include="include\Model_3DS.h" />
     <ClInclude Include="include\Scene.h" />
     <ClInclude Include="include\SceneObject.h" />
@@ -116,12 +118,12 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>E:\project\UnderwaterCity\include;C:\Projects\underwater-city-opengl\UnderwaterCity\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\SyrianTechnology\Desktop\Qais\mshru3_bianiat\underwater-city-opengl\UnderwaterCity\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Program Files %28x86%29\Microsoft Visual Studio\VC\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\OpenGL\lib;E:\project\UnderwaterCity\src;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>GLU32.lib;glut32.lib;OPENGL32.lib;glu32.lib;Glaux.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

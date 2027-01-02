@@ -18,6 +18,8 @@
 #include <windowsx.h>
 #include "../include/Bubbles.h"
 #include "../include/Environment.h"
+#include "../include/Harbor.h"
+
 
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
@@ -101,6 +103,9 @@ int DrawGLScene(GLvoid)                  // Here's Where We Do All The Drawing
     Environment::updateLighting();
 
     scene.draw();
+    drawHarbor();
+    updateHarbor(0.005);
+
 
     return TRUE;
 }
