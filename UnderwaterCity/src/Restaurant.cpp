@@ -3,7 +3,7 @@
 #include <GL/gl.h>
 #include <cmath>
 
-#include "Restaurant.h"
+#include "../include/Restaurant.h"
 
 // =====================================================
 // CONFIGURATION

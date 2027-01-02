@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <cmath>
 #include <gl.h>
-#include "RocketControlPanel.h"
+#include "../include/RocketControlPanel.h"
 #include "texture.h"
 #include "math3d.h"
 #include <GL/glu.h>
@@ -664,7 +664,7 @@ void RocketControlPanel::init()
     };
 
     for (int i = 0; i < 5; i++)
-        statusTextures[i] = LoadTexture(files[i]);
+        statusTextures[i] = LoadTexture(files[i], 255);
 }
 
 void RocketControlPanel::setRocketPhase(LaunchPhase phase)
