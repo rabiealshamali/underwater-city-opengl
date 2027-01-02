@@ -3,10 +3,13 @@
 
 #include "SceneObject.h"
 #include "Model_3DS.h"
+#include "RoomLight.h"
 
 class SpongeBobHouse : public SceneObject
 {
 private:
+
+    RoomLight light;
 
     // ==============================
     // House Models
@@ -83,10 +86,11 @@ public:
     bool getDoorState() const;
 
 
-    bool isBlocked(float x, float y, float z) const override;
+    void getColliders(std::vector<Collider>& out) const override;
 
     float distanceToDoor(float x, float z) const override;
 
     void interact(float x, float y, float z) override;
 
+	void shadow() const;
 };

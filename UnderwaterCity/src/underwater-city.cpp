@@ -24,6 +24,7 @@
 #include "../include/RocketPlatform.h"
 #include "../include/RocketControlPanel.h"
 #include "../include/Rocket.h"
+#include "../include/Restaurant.h"
 GLTexture testTexture;
 GLuint primitiveTexture = 0;
 
@@ -486,16 +487,19 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
     scene.add(platform);
     scene.add(bubbles);
     //scene.add(new Fish());
-    SpongeBobHouse* house = new SpongeBobHouse(40.0f, 6.0f);
+    SpongeBobHouse* house = new SpongeBobHouse(36.0f, 14.5f);
     house->setPlayerNear(true);
     scene.add(house);
-    scene.add(new StoneHouse(25.0f, 6.0f));
+    scene.add(new StoneHouse(22.0f, 14.5f));
 
-	RockHouse* rockHouse = new RockHouse(6.0f, 7.0f);
+	RockHouse* rockHouse = new RockHouse(6.0f, 20.0f);
     scene.add(rockHouse);
     scene.add(new EntertainmentArea());
 
-    //scene.add(new Fish());
+	Restaurant* restaurant = new Restaurant();
+	scene.add(restaurant);
+    
+    scene.add(new Fish());
     scene.add(controlPanel);
     scene.add(rocket);      // added last because its glass is transparent
     // Initialize all scene objects
@@ -545,7 +549,7 @@ int WINAPI WinMain(HINSTANCE  hInstance,      // Instance
                     camera.setPosition(x, y, z);
                    if (keys['F']) { keys['F'] = false; scene.interact(x, y, z); }
 
-                   if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(); }
+                   if (keys['Z']) { keys['Z'] = false; rockHouse->tvPower(x,z); }
                    if (keys['X']) { keys['X'] = false; rockHouse->tvChannel(x, z); }
 
                     scene.update(dt);

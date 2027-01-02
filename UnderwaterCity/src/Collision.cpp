@@ -15,7 +15,7 @@ Collider MakeLathe(Vec3 pos, const Point2* points, int count)
     Collider c;
     c.shape = Collider::LATHE;
     c.pos = pos;
-    c.yaw = c.tilt = c.pivotY = c.halfWidth = 0.0f;
+    c.yaw = c.tilt = c.pivotY = c.pivotZ = c.halfWidth = 0.0f;
     c.profile.assign(points, points + count);
     return c;
 }
@@ -104,13 +104,29 @@ static bool Overlap(const Collider& c, Vec3 p, Vec3& push)
     float y = p.y - c.pos.y - c.pivotY;
     float z = p.z - c.pos.z;
 
-    float ct = cosf(c.tilt * DEG), st = sinf(c.tilt * DEG);
-    float tx = ct * x - st * y;
-    float ly = st * x + ct * y + c.pivotY;
-
+    // 1. ‰›ﬂ œÊ—«‰ «·‹ yaw √Ê·« ·Õ Ï ‰‘ €· »„Õ«Ê— «·»Ì  «·„Õ·Ì…
     float cy = cosf(c.yaw * DEG), sy = sinf(c.yaw * DEG);
-    float lx = cy * tx - sy * z;
-    float lz = sy * tx + cy * z;
+    float rx = cy * x - sy * z;
+    float rz = sy * x + cy * z;
+
+    // 2. ‰œÊ¯— ÕÊ· «·„›’·… (pivotY, pivotZ)
+    float ct = cosf(c.tilt * DEG), st = sinf(c.tilt * DEG);
+    float lx, ly, lz;
+
+    if (c.pivotZ != 0.0f) {
+        // œÊ—«‰ ÕÊ· „ÕÊ— X („À· „›’·… ﬁ»… RockHouse)
+        float dz = rz - c.pivotZ;
+        lx = rx;
+        ly = ct * y - st * dz + c.pivotY;
+        lz = st * y + ct * dz + c.pivotZ;
+    }
+    else {
+        // œÊ—«‰ ÕÊ· „ÕÊ— Z (‰›” ”·Êﬂ «·’«—ÊŒ «·ﬁœÌ„  „«„« »œÊ‰  €ÌÌ—)
+        lx = ct * rx - st * y;
+        ly = st * rx + ct * y + c.pivotY;
+        lz = rz;
+    }
+
 
     float dist, nx, ny, nz, na, nb;
 
@@ -155,14 +171,26 @@ static bool Overlap(const Collider& c, Vec3 p, Vec3& push)
     if (depth <= 0.0f)
         return false;
 
-    // Local -> world direction: yaw first, then tilt
-    float wx = cy * nx + sy * nz;
-    float wz = -sy * nx + cy * nz;
+    // Local -> world direction: undo tilt first, then undo yaw
+    float wx, wy, wz;
+    if (c.pivotZ != 0.0f) {
+        // ⁄ﬂ” «·œÊ—«‰ ÕÊ· „ÕÊ— X („À· ﬁ»… RockHouse)
+        wx = nx;
+        wy = ct * ny + st * nz;
+        wz = -st * ny + ct * nz;
+    }
+    else {
+        // ⁄ﬂ” «·œÊ—«‰ ÕÊ· „ÕÊ— Z (‰›” ”·Êﬂ «·’«—ÊŒ «·ﬁœÌ„)
+        wx = ct * nx + st * ny;
+        wy = -st * nx + ct * ny;
+        wz = nz;
+    }
 
-    push.x = (ct * wx + st * ny) * depth;
-    push.y = (-st * wx + ct * ny) * depth;
-    push.z = wz * depth;
+    push.x = (cy * wx + sy * wz) * depth;
+    push.y = wy * depth;
+    push.z = (-sy * wx + cy * wz) * depth;
     return true;
+
 }
 
 static void KeepOnSeaFloor(Vec3& p)

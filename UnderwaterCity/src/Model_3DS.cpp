@@ -401,6 +401,89 @@ void Model_3DS::Draw()
 	}
 }
 
+
+void Model_3DS::DrawShadow()
+{
+	if (!visible)
+		return;
+
+	// Õ›Ÿ ≈⁄œ«œ«  „’›Ê›«  «·—”„
+	glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
+
+	glPushMatrix();
+
+	//  ÿ»Ìﬁ  ÕÊÌ·«  «·„ÊœÌ· «·√’·Ì…
+	glTranslatef(pos.x, pos.y, pos.z);
+
+	glRotatef(rot.x, 1.0f, 0.0f, 0.0f);
+	glRotatef(rot.y, 0.0f, 1.0f, 0.0f);
+	glRotatef(rot.z, 0.0f, 0.0f, 1.0f);
+
+	glScalef(scale, scale, scale);
+
+	// „‰⁄ «” Œœ«„ «·Œ«„« 
+	glDisable(GL_TEXTURE_2D);
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+	// ·« ‰Õ «Ã ≈·Ï «·„ ÃÂ«  «·⁄„ÊœÌ… √À‰«¡ —”„ «·Ÿ·
+	glDisableClientState(GL_NORMAL_ARRAY);
+
+	// «·„—Ê— ⁄·Ï Ã„Ì⁄ √Ã“«¡ «·„Ã”„
+	for (int i = 0; i < numObjects; i++)
+	{
+		glEnableClientState(GL_VERTEX_ARRAY);
+
+		glVertexPointer(
+			3,
+			GL_FLOAT,
+			0,
+			Objects[i].Vertexes
+		);
+
+		// —”„ «·ÊÃÊÂ œÊ‰ «” œ⁄«¡ Materials[].tex.Use()
+		for (int j = 0; j < Objects[i].numMatFaces; j++)
+		{
+			glPushMatrix();
+
+			//  ÕÊÌ·«  «·Ã“¡ «·œ«Œ·Ì
+			glTranslatef(
+				Objects[i].pos.x,
+				Objects[i].pos.y,
+				Objects[i].pos.z
+			);
+
+			glRotatef(
+				Objects[i].rot.z,
+				0.0f, 0.0f, 1.0f
+			);
+
+			glRotatef(
+				Objects[i].rot.y,
+				0.0f, 1.0f, 0.0f
+			);
+
+			glRotatef(
+				Objects[i].rot.x,
+				1.0f, 0.0f, 0.0f
+			);
+
+			glDrawElements(
+				GL_TRIANGLES,
+				Objects[i].MatFaces[j].numSubFaces,
+				GL_UNSIGNED_SHORT,
+				Objects[i].MatFaces[j].subFaces
+			);
+
+			glPopMatrix();
+		}
+	}
+
+	glPopMatrix();
+
+	glPopClientAttrib();
+}
+
+
 void Model_3DS::CalculateNormals()
 {
 	// Let's build some normals
